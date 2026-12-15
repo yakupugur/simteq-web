@@ -1,0 +1,1785 @@
+<!DOCTYPE html>
+<html lang="tr" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SimTeq Motion — Endüstriyel AC Servo Hareket Simülatörü Sistemleri</title>
+    <meta name="description" content="Simülasyon kafeleri ve bireysel sürücüler için 750W endüstriyel AC Servo motorlu, isteğe göre özel hareket mesafesi ve şasi ölçüsünde üretilen 2, 3 ve 4 aktüatörlü hareket sistemleri. 6 ay ücretsiz yerinde bakım ve tamir güvencesiyle.">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Inter & JetBrains Mono Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        carbon: '#0d0f13',
+                        surface: '#141820',
+                        elevated: '#1b202b',
+                        steelborder: '#2a3140',
+                        offwhite: '#f1f5f9',
+                        steel: '#cbd5e1',
+                        muted: '#94a3b8',
+                        dim: '#64748b',
+                        cobalt: '#2563eb',
+                        cobalthover: '#1d4ed8',
+                        cobaltmark: '#3b82f6',
+                        whatsapp: '#25D366',
+                        whatsapphover: '#1EBE5D'
+                    }
+                }
+            }
+        };
+    </script>
+    <style>
+        body {
+            background-color: #0d0f13;
+            color: #f1f5f9;
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+        }
+        .tabular-nums {
+            font-variant-numeric: tabular-nums;
+        }
+        .cobalt-subtle {
+            background-color: rgba(37, 99, 235, 0.11);
+            border: 1px solid rgba(59, 130, 246, 0.28);
+        }
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0d0f13;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #2a3140;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #3b82f6;
+        }
+        select {
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3E%3Cpath stroke='%2394A3B8' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3E%3C/svg%3E");
+            background-position: right 0.75rem center;
+            background-repeat: no-repeat;
+            background-size: 1.25em 1.25em;
+            padding-right: 2.5rem;
+            -webkit-appearance: none;
+            appearance: none;
+        }
+        .faq-answer {
+            display: grid;
+            grid-template-rows: 0fr;
+            transition: grid-template-rows 0.22s ease-out;
+        }
+        .faq-item[data-open="true"] .faq-answer {
+            grid-template-rows: 1fr;
+        }
+        .faq-answer-inner {
+            overflow: hidden;
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-cobalt selection:text-white">
+
+    <!-- =========================================================
+         0. GÖRÜNMEZ SVG FİLTRESİ (SİYAH/KIRMIZI ./logo.png -> ŞEFFAF ZEMİNLİ MAVİ/BEYAZ)
+         ========================================================= -->
+    <svg width="0" height="0" style="position:absolute; pointer-events:none;" aria-hidden="true">
+        <defs>
+            <filter id="simteq-blue-logo" color-interpolation-filters="sRGB">
+                <feColorMatrix type="matrix" values="0.22 0.78 0 0 0  0.48 0.52 0 0 0  0.90 0.10 0 0 0  1.25 0.35 0.35 0 -0.03" />
+            </filter>
+        </defs>
+    </svg>
+
+    <!-- =========================================================
+         1. ÜST GÜVEN VE İLETİŞİM ŞERİDİ
+         ========================================================= -->
+    <div class="bg-surface border-b border-steelborder">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div class="flex items-center gap-2.5 text-steel">
+                <span class="inline-block w-2 h-2 rounded-full bg-cobaltmark"></span>
+                <span><strong class="text-offwhite font-semibold">6 Ay Ücretsiz Yerinde Bakım & Tamir Güvencesi</strong> — Bireysel ve Kafe Kurulumlarında Geçerli</span>
+            </div>
+            <div class="flex items-center gap-4 text-muted font-mono text-[11px]">
+                <span class="hidden md:inline">750W AC SERVO TEKNOLOJİSİ</span>
+                <span class="hidden md:inline text-steelborder">|</span>
+                <span class="hidden lg:inline">İSTEĞE ÖZEL ÖLÇÜ ÜRETİMİ</span>
+                <span class="hidden lg:inline text-steelborder">|</span>
+                <a href="https://wa.me/905078928049?text=Merhaba%2C%20SimTeq%20Motion%20sistemleri%20hakk%C4%B1nda%20bilgi%20almak%20istiyorum."
+                   target="_blank" rel="noopener noreferrer"
+                   class="inline-flex items-center gap-1.5 text-offwhite hover:text-cobaltmark transition-colors font-semibold">
+                    <svg class="w-3.5 h-3.5 text-whatsapp shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                        <path d="M12.031 2C6.508 2 2.023 6.485 2.023 12.007c0 1.765.46 3.489 1.335 5.01L2 22l5.122-1.343a9.97 9.97 0 0 0 4.909 1.292h.004c5.522 0 10.007-4.485 10.007-10.008C22.042 6.485 17.554 2 12.031 2zm5.822 14.294c-.246.693-1.434 1.326-1.99 1.408-.51.076-1.155.108-1.864-.117-.43-.137-.981-.319-1.688-.624-2.971-1.283-4.911-4.274-5.059-4.472-.148-.197-1.208-1.608-1.208-3.067 0-1.459.764-2.176 1.036-2.473.271-.296.592-.371.79-.371.197 0 .395.002.568.01.182.009.426-.069.667.509.247.593.839 2.05.913 2.198.074.148.123.321.025.519-.099.197-.148.321-.296.494-.148.173-.312.386-.445.519-.148.148-.302.309-.13.605.173.296.767 1.266 1.647 2.05 1.132 1.008 2.086 1.321 2.382 1.469.296.148.469.123.642-.074.173-.198.74-.865.938-1.161.197-.297.395-.247.666-.148.272.099 1.728.815 2.024.963.296.148.494.222.568.346.074.124.074.716-.172 1.409z"/>
+                    </svg>
+                    <span>0507 892 80 49</span>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         2. STICKY HEADER / NAVBAR
+         ========================================================= -->
+    <header class="sticky top-0 z-50 bg-carbon/95 backdrop-blur-sm border-b border-steelborder">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4">
+
+            <!-- Sol Üst SimTeq Logosu (./logo.png + Otomatik Birebir Vektör Fallback) -->
+            <a href="#" class="flex items-center gap-3 focus:outline-none shrink-0" aria-label="SimTeq Motion Ana Sayfa">
+                <div style="width:116px; height:64px; overflow:hidden;" class="relative shrink-0 rounded-lg">
+                    <img src="./logo.png" alt="SimTeq Motion"
+                         style="width:115%; height:auto; max-width:none; margin-left:-7.5%; margin-top:-32.2%; filter:url(#simteq-blue-logo); display:block;"
+                         onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+                    <svg style="display:none;" viewBox="65 280 870 480" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg" aria-label="SimTeq Motion Logo">
+                        <path d="M414,379 C436,360 458,345 482,333 L478,343 C455,355 434,368 414,379 Z" fill="#FFFFFF"/>
+                        <path d="M491,329 C509,320 527,313 544,308 L537,326 C520,331 503,337 487,343 Z" fill="#FFFFFF"/>
+                        <path d="M554,305 C580,297 607,293 633,292 L620,325 C595,326 571,329 547,334 Z" fill="#FFFFFF"/>
+                        <path d="M645,292 C686,292 726,299 762,314 L730,358 C699,344 666,334 632,326 Z" fill="#FFFFFF"/>
+                        <path d="M772,318 C806,336 833,364 848,398 L787,427 C775,399 758,377 739,363 Z" fill="#3B82F6"/>
+                        <path d="M852,408 C864,456 844,512 796,556 L734,556 C778,516 800,474 791,437 Z" fill="#3B82F6"/>
+                        <polygon points="198,468 324,450 332,477" fill="#3B82F6"/>
+                        <polygon points="126,507 338,496 351,526" fill="#3B82F6"/>
+                        <path fill-rule="evenodd" fill="#FFFFFF" d="M311,577 L362,552 L598,552 L652,500 L597,469 L609,440 L673,467 L693,513 L699,515 L699,553 L703,553 L726,577 L598,577 L584,565 L377,565 L356,577 Z M618,552 L669,507 L691,517 L691,552 Z"/>
+                        <path d="M386,548 L326,424 C322,414 328,402 333,388 L338,358 C340,348 347,344 360,344 C372,344 378,349 383,360 L396,392 C402,406 430,418 430,438 C430,452 421,460 426,472 C432,485 466,494 467,516 C468,528 458,540 452,548" fill="none" stroke="#FFFFFF" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M458,547 C482,535 516,506 542,508 C562,510 569,528 566,547" fill="none" stroke="#FFFFFF" stroke-width="16" stroke-linecap="round"/>
+                        <ellipse cx="568" cy="445" rx="20" ry="41" transform="rotate(27 568 445)" fill="none" stroke="#FFFFFF" stroke-width="11"/>
+                        <circle cx="569" cy="446" r="7" fill="#FFFFFF"/>
+                        <line x1="569" y1="446" x2="557" y2="468" stroke="#FFFFFF" stroke-width="7" stroke-linecap="round"/>
+                        <g transform="translate(214, 0) skewX(-18)">
+                            <path fill="#FFFFFF" d="M124,610 H234 V633 H132 C126,633 124,636 124,641 C124,646 126,649 132,649 H208 C224,649 234,658 234,674 V686 C234,701 223,710 206,710 H92 L100,687 H200 C206,687 208,684 208,679 C208,673 206,670 200,670 H124 C108,670 98,661 98,645 V634 C98,619 108,610 124,610 Z"/>
+                            <rect x="252" y="610" width="36" height="100" fill="#FFFFFF"/>
+                            <path fill="#FFFFFF" d="M310,610 H354 L392,674 L430,610 H474 V710 H440 V650 L404,710 H380 L344,650 V710 H310 Z"/>
+                            <path fill="#3B82F6" d="M490,610 H614 V634 H570 V710 H534 V634 H490 Z"/>
+                            <path fill="#3B82F6" d="M626,610 H744 V633 H662 V649 H732 V671 H662 V687 H744 V710 H626 Z"/>
+                            <path fill="#3B82F6" fill-rule="evenodd" d="M784,610 H872 C889,610 898,620 898,637 V680 C898,690 894,698 886,703 L934,748 H890 L852,710 H784 C767,710 758,700 758,683 V637 C758,620 767,610 784,610 Z M794,633 V687 H832 L810,666 H852 L863,677 V633 Z"/>
+                        </g>
+                    </svg>
+                </div>
+            </a>
+
+            <!-- Masaüstü Navigasyon -->
+            <nav class="hidden lg:flex items-center gap-6 text-sm font-medium text-muted">
+                <a href="#sistemler" class="hover:text-offwhite transition-colors">Sistemler</a>
+                <a href="#teknoloji" class="hover:text-offwhite transition-colors">Motor Teknolojisi</a>
+                <a href="#isletme" class="hover:text-offwhite transition-colors">Kafe & İşletme</a>
+                <a href="#guvence" class="hover:text-offwhite transition-colors">Bakım & Güvence</a>
+                <a href="#sss" class="hover:text-offwhite transition-colors">SSS</a>
+                <a href="#teklif" class="hover:text-offwhite transition-colors">Teklif Al</a>
+            </nav>
+
+            <!-- Sağ Telefon Rozeti, Teklif Al Butonu & Mobil Menü Tetiği -->
+            <div class="flex items-center gap-2.5 sm:gap-3">
+                <a href="tel:+905078928049"
+                   class="hidden md:inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-surface hover:bg-elevated border border-steelborder text-xs font-mono font-semibold text-offwhite transition-colors">
+                    <svg class="w-3.5 h-3.5 text-cobaltmark shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/>
+                    </svg>
+                    <span>0507 892 80 49</span>
+                </a>
+
+                <a href="#teklif" class="hidden sm:inline-flex items-center justify-center px-5 py-2.5 rounded-lg bg-cobalt hover:bg-cobalthover text-white text-sm font-semibold transition-colors">
+                    Teklif Al
+                </a>
+
+                <button id="mobileMenuBtn" type="button" aria-label="Menüyü Aç" class="lg:hidden p-2.5 rounded-lg bg-surface border border-steelborder text-offwhite hover:border-cobaltmark/50">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- Mobil Açılır Menü -->
+        <div id="mobileMenuPanel" class="hidden lg:hidden bg-surface border-b border-steelborder px-4 pt-3 pb-5 space-y-1.5">
+            <a href="#sistemler" class="mobile-nav-link block px-3 py-2.5 rounded-lg text-sm font-medium text-offwhite hover:bg-elevated">Sistemler (2 / 3 / 4 Aktüatör)</a>
+            <a href="#teknoloji" class="mobile-nav-link block px-3 py-2.5 rounded-lg text-sm font-medium text-offwhite hover:bg-elevated">Motor Teknolojisi</a>
+            <a href="#isletme" class="mobile-nav-link block px-3 py-2.5 rounded-lg text-sm font-medium text-offwhite hover:bg-elevated">Kafe & İşletme</a>
+            <a href="#guvence" class="mobile-nav-link block px-3 py-2.5 rounded-lg text-sm font-medium text-offwhite hover:bg-elevated">Bakım & Güvence</a>
+            <a href="#sss" class="mobile-nav-link block px-3 py-2.5 rounded-lg text-sm font-medium text-offwhite hover:bg-elevated">Sıkça Sorulan Sorular (SSS)</a>
+            <a href="#teklif" class="mobile-nav-link block px-3 py-2.5 rounded-lg text-sm font-medium text-offwhite hover:bg-elevated">Teklif Al</a>
+            <div class="pt-2 grid grid-cols-1 gap-2">
+                <a href="tel:+905078928049"
+                   class="flex items-center justify-center gap-2 px-4 py-3 rounded-lg bg-elevated border border-steelborder text-offwhite text-sm font-mono font-semibold">
+                    <span>Telefon: 0507 892 80 49</span>
+                </a>
+                <a href="#teklif" class="mobile-nav-link block text-center px-4 py-3 rounded-lg bg-cobalt hover:bg-cobalthover text-white text-sm font-semibold">Teklif İste</a>
+            </div>
+        </div>
+    </header>
+
+    <!-- =========================================================
+         3. HERO BÖLÜMÜ + İNTERAKTİF KOKPİT DONANIM ÖNİZLEMESİ
+         ========================================================= -->
+    <section class="border-b border-steelborder bg-carbon">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-16 lg:pt-20 lg:pb-24">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+
+                <!-- Sol Sütun -->
+                <div class="lg:col-span-6 space-y-6">
+                    <div class="inline-flex items-center gap-2.5 px-3 py-1.5 rounded-lg cobalt-subtle">
+                        <span class="w-2 h-2 rounded-full bg-cobaltmark"></span>
+                        <span class="text-xs font-semibold tracking-wider text-offwhite">
+                            YERLİ ÜRETİM • ENDÜSTRİYEL HAREKET SİSTEMLERİ
+                        </span>
+                    </div>
+
+                    <h1 class="text-3xl sm:text-4xl lg:text-[42px] font-bold tracking-tight text-offwhite leading-[1.16]">
+                        Simülasyon Kafeleri ve Ev Kokpitleri İçin 750W AC Servo Hareket Sistemleri
+                    </h1>
+
+                    <p class="text-base text-muted leading-relaxed">
+                        Her aktüatörde görev yapan <strong class="text-offwhite font-semibold">750W endüstriyel AC servo motor</strong> ve <strong class="text-offwhite font-semibold">17-bit enkoder</strong> hassasiyetiyle yol dokusunu, bordür geçişlerini ve G-kuvvetlerini gecikmesiz hissedin. Kullanım alanınıza ve sürüş tercihinize uygun olarak <strong class="text-offwhite font-semibold">isteğe göre özel hareket mesafesi ve şasi ölçüsünde</strong> üretilir; tüm sistemlerimiz <strong class="text-offwhite font-semibold">6 ay ücretsiz yerinde bakım ve tamir</strong> güvencesiyle teslim edilir.
+                    </p>
+
+                    <!-- CTA Butonları -->
+                    <div class="flex flex-col sm:flex-row gap-3.5 pt-1">
+                        <a href="#teklif" class="inline-flex items-center justify-center px-6 py-3.5 rounded-lg bg-cobalt hover:bg-cobalthover text-white font-semibold text-sm transition-colors">
+                            WhatsApp ile Teklif İste
+                        </a>
+                        <a href="#sistemler" class="inline-flex items-center justify-center px-6 py-3.5 rounded-lg bg-surface hover:bg-elevated text-offwhite border border-steelborder font-medium text-sm transition-colors">
+                            Donanım Seçeneklerini İncele
+                        </a>
+                    </div>
+
+                    <!-- 3 Özet Kart -->
+                    <div class="pt-6 border-t border-steelborder grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+                        <div class="p-3.5 rounded-lg bg-surface border border-steelborder">
+                            <div class="font-mono text-sm font-bold text-offwhite">750W AC Servo</div>
+                            <div class="text-xs text-muted mt-1">3000 d/dk tepki hızı ve 17-bit enkoder hassasiyeti</div>
+                        </div>
+                        <div class="p-3.5 rounded-lg bg-surface border border-steelborder">
+                            <div class="font-mono text-sm font-bold text-offwhite">İsteğe Özel Ölçü</div>
+                            <div class="text-xs text-muted mt-1">Tercihe göre özel hareket mesafesi ve şasi boyutu</div>
+                        </div>
+                        <div class="p-3.5 rounded-lg bg-surface border border-cobaltmark/40">
+                            <div class="font-mono text-sm font-bold text-cobaltmark">6 Ay Yerinde Servis</div>
+                            <div class="text-xs text-muted mt-1">Ücretsiz yerinde bakım, arıza ve tamir güvencesi</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sağ Sütun: İnteraktif 2 / 3 / 4 Aktüatör Donanım Yerleşim Şeması -->
+                <div class="lg:col-span-6">
+                    <div class="rounded-xl bg-surface border border-steelborder overflow-hidden">
+
+                        <!-- Üst Donanım Seçici Butonlar -->
+                        <div class="px-4 sm:px-5 py-3.5 bg-elevated border-b border-steelborder flex flex-wrap items-center justify-between gap-3">
+                            <span class="text-xs font-semibold uppercase tracking-wider text-steel">Donanım Mimarisi Önizleme</span>
+
+                            <div class="inline-flex rounded-lg bg-carbon border border-steelborder p-1 gap-1" role="tablist">
+                                <button type="button" data-dof="2" class="dof-switch-btn px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors text-muted hover:text-offwhite">
+                                    2 Aktüatör (2-DOF)
+                                </button>
+                                <button type="button" data-dof="3" class="dof-switch-btn px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors text-muted hover:text-offwhite">
+                                    3 Aktüatör (3-DOF)
+                                </button>
+                                <button type="button" data-dof="4" class="dof-switch-btn px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors bg-cobalt text-white">
+                                    4 Aktüatör (4-DOF)
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Animasyonlu İzo + Üst Şasi Görünümü -->
+                        <div class="relative bg-carbon border-b border-steelborder px-4 pt-11 pb-3">
+                            <div class="absolute top-3 left-4 z-10 pointer-events-none pr-20">
+                                <div id="schematicTitle" class="font-mono text-xs text-offwhite font-semibold">4 AKTÜATÖRLÜ SİSTEM (4-DOF)</div>
+                                <div id="schematicSubtitle" class="text-[11px] text-muted mt-0.5">4 köşede tam bağımsız AC servo aktüatör yerleşimi</div>
+                            </div>
+                            <div class="absolute top-3 right-3 z-10">
+                                <button type="button" id="toggleSchematicAnimBtn" class="px-2.5 py-1 rounded-lg bg-surface border border-steelborder text-[11px] font-mono text-muted hover:text-offwhite transition-colors">
+                                    Duraklat
+                                </button>
+                            </div>
+
+                            <svg id="rigSchematicSvg" viewBox="0 0 540 230" class="w-full h-[215px] sm:h-[235px] block select-none" xmlns="http://www.w3.org/2000/svg">
+                                <!-- Teknik Izgara -->
+                                <g stroke="#161b24" stroke-width="1">
+                                    <line x1="0" y1="45" x2="540" y2="45"/>
+                                    <line x1="0" y1="90" x2="540" y2="90"/>
+                                    <line x1="0" y1="135" x2="540" y2="135"/>
+                                    <line x1="0" y1="180" x2="540" y2="180"/>
+                                    <line x1="80" y1="15" x2="80" y2="202"/>
+                                    <line x1="170" y1="15" x2="170" y2="202"/>
+                                    <line x1="260" y1="15" x2="260" y2="202"/>
+                                    <line x1="350" y1="15" x2="350" y2="202"/>
+                                    <line x1="450" y1="15" x2="450" y2="202"/>
+                                </g>
+
+                                <!-- Sağ Üst: Kuş Bakışı Aktüatör Yerleşim Mini Diyagramı -->
+                                <g transform="translate(422, 24)">
+                                    <rect x="0" y="0" width="98" height="72" rx="6" fill="#141820" stroke="#2a3140" stroke-width="1.2"/>
+                                    <text x="49" y="13" text-anchor="middle" fill="#94a3b8" font-family="JetBrains Mono, monospace" font-size="7.5">ÜST YERLEŞİM</text>
+                                    <!-- Şasi Çerçevesi -->
+                                    <rect x="20" y="22" width="58" height="36" rx="2.5" fill="#0d0f13" stroke="#64748b" stroke-width="1.3"/>
+                                    <!-- Koltuk & Direksiyon Silüeti -->
+                                    <rect x="27" y="31" width="14" height="18" rx="2" fill="#1b202b" stroke="#94a3b8" stroke-width="0.9"/>
+                                    <line x1="58" y1="33" x2="58" y2="47" stroke="#cbd5e1" stroke-width="2" stroke-linecap="round"/>
+
+                                    <!-- Kuş Bakışı Aktüatör Noktaları -->
+                                    <!-- Ön Sol & Ön Sağ (2, 3, 4 DOF ortak) -->
+                                    <rect id="topNodeFL" x="73" y="19" width="9" height="9" rx="2" fill="#3b82f6"/>
+                                    <rect id="topNodeFR" x="73" y="52" width="9" height="9" rx="2" fill="#3b82f6"/>
+                                    <!-- 4-DOF Arka Sol & Arka Sağ -->
+                                    <rect id="topNodeRL" x="16" y="19" width="9" height="9" rx="2" fill="#3b82f6"/>
+                                    <rect id="topNodeRR" x="16" y="52" width="9" height="9" rx="2" fill="#3b82f6"/>
+                                    <!-- 3-DOF Arka Merkez -->
+                                    <rect id="topNodeRC" x="15" y="35.5" width="9" height="9" rx="2" fill="#3b82f6" style="display:none;"/>
+                                    <!-- 2-DOF Arka/Merkez Kardan Mafsalı -->
+                                    <circle id="topNodePivot" cx="34" cy="40" r="4.5" fill="#0d0f13" stroke="#cbd5e1" stroke-width="1.6" style="display:none;"/>
+                                </g>
+
+                                <!-- Zemin Çizgisi -->
+                                <line x1="24" y1="200" x2="405" y2="200" stroke="#2a3140" stroke-width="2"/>
+
+                                <!-- Arka Plandaki Sol Perspektif Aktüatörler -->
+                                <g id="svgActRearBack" opacity="0.45">
+                                    <rect x="86" y="196" width="22" height="4" rx="1" fill="#1b202b" stroke="#475569"/>
+                                    <rect x="94.5" y="138" width="5" height="58" fill="#94a3b8"/>
+                                    <g id="svgBodyRR" transform="translate(0,0)">
+                                        <rect x="88" y="98" width="18" height="54" rx="2" fill="#1b202b" stroke="#64748b" stroke-width="1.2"/>
+                                        <rect x="88" y="105" width="18" height="3" fill="#3b82f6"/>
+                                        <rect x="90" y="79" width="14" height="19" rx="1.5" fill="#141820" stroke="#64748b"/>
+                                    </g>
+                                </g>
+
+                                <g id="svgActFrontBack" opacity="0.45">
+                                    <rect x="318" y="196" width="22" height="4" rx="1" fill="#1b202b" stroke="#475569"/>
+                                    <rect x="326.5" y="138" width="5" height="58" fill="#94a3b8"/>
+                                    <g id="svgBodyFL" transform="translate(0,0)">
+                                        <rect x="320" y="98" width="18" height="54" rx="2" fill="#1b202b" stroke="#64748b" stroke-width="1.2"/>
+                                        <rect x="320" y="105" width="18" height="3" fill="#3b82f6"/>
+                                        <rect x="322" y="79" width="14" height="19" rx="1.5" fill="#141820" stroke="#64748b"/>
+                                    </g>
+                                </g>
+
+                                <!-- 2-DOF Modu: Ağır Hizmet Arka/Merkez Kardan Mafsalı -->
+                                <g id="svgCardanPivot" style="display:none;">
+                                    <rect x="174" y="195" width="38" height="5" rx="1" fill="#1b202b" stroke="#94a3b8" stroke-width="1.2"/>
+                                    <polygon points="180,195 187,146 199,146 206,195" fill="#1b202b" stroke="#94a3b8" stroke-width="1.3"/>
+                                    <circle cx="193" cy="146" r="5.5" fill="#0d0f13" stroke="#3b82f6" stroke-width="2.2"/>
+                                    <text x="193" y="216" text-anchor="middle" fill="#94a3b8" font-family="JetBrains Mono, monospace" font-size="9">KARDAN MAFSAL TAŞIYICI</text>
+                                </g>
+
+                                <!-- İzo Kokpit Şasisi -->
+                                <g id="svgChassisGroup" transform="translate(222, 144) rotate(0)">
+                                    <rect x="-134" y="-9" width="268" height="10" rx="1.5" fill="#141820" stroke="#475569" stroke-width="1"/>
+                                    <path d="M -92,-84 L -80,-84 L -64,-20 L -22,-16 L -20,-5 L -74,-5 Z" fill="#141820" stroke="#e2e8f0" stroke-width="1.5" stroke-linejoin="round"/>
+                                    <line x1="-77" y1="-66" x2="-62" y2="-18" stroke="#3b82f6" stroke-width="2"/>
+
+                                    <polygon points="20,-4 12,-62 24,-62 32,-4" fill="#1b202b" stroke="#94a3b8" stroke-width="1.2"/>
+                                    <rect x="6" y="-73" width="27" height="13" rx="2" fill="#141820" stroke="#cbd5e1" stroke-width="1.2"/>
+                                    <line x1="6" y1="-66.5" x2="-6" y2="-68.5" stroke="#f1f5f9" stroke-width="2.5" stroke-linecap="round"/>
+                                    <line x1="-8" y1="-79" x2="-3" y2="-55" stroke="#f1f5f9" stroke-width="3" stroke-linecap="round"/>
+
+                                    <line x1="74" y1="-4" x2="120" y2="-12" stroke="#94a3b8" stroke-width="2.2"/>
+                                    <line x1="106" y1="-10" x2="98" y2="-32" stroke="#cbd5e1" stroke-width="2.2" stroke-linecap="round"/>
+                                    <line x1="115" y1="-11" x2="108" y2="-29" stroke="#94a3b8" stroke-width="1.8" stroke-linecap="round"/>
+
+                                    <rect x="-134" y="-5" width="268" height="12" rx="1.5" fill="#1b202b" stroke="#cbd5e1" stroke-width="1.3"/>
+                                    <rect x="-126" y="0" width="252" height="2.2" fill="#2563eb"/>
+                                </g>
+
+                                <!-- Ön Plandaki Arka Aktüatör (4-DOF Arka Sağ veya 3-DOF Arka Merkez) -->
+                                <g id="svgActRearFront">
+                                    <rect x="96" y="196" width="24" height="4" rx="1" fill="#1b202b" stroke="#64748b"/>
+                                    <rect x="105.5" y="138" width="5" height="58" fill="#cbd5e1"/>
+                                    <g id="svgBodyRL" transform="translate(0,0)">
+                                        <rect x="99" y="96" width="18" height="56" rx="2" fill="#1b202b" stroke="#e2e8f0" stroke-width="1.3"/>
+                                        <rect x="99" y="103" width="18" height="3" fill="#3b82f6"/>
+                                        <rect x="101" y="76" width="14" height="20" rx="1.5" fill="#141820" stroke="#94a3b8" stroke-width="1.1"/>
+                                        <rect x="97" y="141" width="22" height="6" rx="1" fill="#cbd5e1"/>
+                                    </g>
+                                    <text id="svgLabelRear" x="108" y="216" text-anchor="middle" fill="#94a3b8" font-family="JetBrains Mono, monospace" font-size="9">ARKA KÖŞE SERVO</text>
+                                </g>
+
+                                <!-- Ön Plandaki Ön Sağ Aktüatör -->
+                                <g id="svgActFrontFront">
+                                    <rect x="330" y="196" width="24" height="4" rx="1" fill="#1b202b" stroke="#64748b"/>
+                                    <rect x="339.5" y="138" width="5" height="58" fill="#cbd5e1"/>
+                                    <g id="svgBodyFR" transform="translate(0,0)">
+                                        <rect x="333" y="96" width="18" height="56" rx="2" fill="#1b202b" stroke="#e2e8f0" stroke-width="1.3"/>
+                                        <rect x="333" y="103" width="18" height="3" fill="#3b82f6"/>
+                                        <rect x="335" y="76" width="14" height="20" rx="1.5" fill="#141820" stroke="#94a3b8" stroke-width="1.1"/>
+                                        <rect x="331" y="141" width="22" height="6" rx="1" fill="#cbd5e1"/>
+                                    </g>
+                                    <text x="342" y="216" text-anchor="middle" fill="#94a3b8" font-family="JetBrains Mono, monospace" font-size="9">ÖN KÖŞE SERVO</text>
+                                </g>
+                            </svg>
+                        </div>
+
+                        <!-- Canlı Donanım Parametreleri Paneli -->
+                        <div class="p-4 sm:px-5 space-y-4 bg-surface">
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                                <div class="p-3 rounded-lg bg-carbon border border-steelborder">
+                                    <span class="block text-[11px] font-mono text-muted">TOPLAM SERVO GÜCÜ</span>
+                                    <span id="liveSpecPower" class="block font-mono text-sm font-bold text-offwhite mt-1 tabular-nums">3000W (4 × 750W)</span>
+                                </div>
+                                <div class="p-3 rounded-lg bg-carbon border border-steelborder">
+                                    <span class="block text-[11px] font-mono text-muted">AKTÜATÖR YERLEŞİMİ</span>
+                                    <span id="liveSpecLayout" class="block text-xs font-semibold text-offwhite mt-1.5">4 Köşe Tam Bağımsız</span>
+                                </div>
+                                <div class="p-3 rounded-lg bg-carbon border border-steelborder">
+                                    <span class="block text-[11px] font-mono text-muted">ÖLÇÜ & HAREKET MESAFESİ</span>
+                                    <span class="block text-xs font-semibold text-cobaltmark mt-1.5">İsteğe Özel Üretim</span>
+                                </div>
+                            </div>
+
+                            <!-- Aktif Mekanik Eksenler -->
+                            <div class="pt-3 border-t border-steelborder flex flex-wrap items-center justify-between gap-2">
+                                <div class="flex flex-wrap items-center gap-1.5" id="activeAxesContainer"></div>
+                                <span id="liveDriverChannel" class="font-mono text-[11px] text-muted">4 Kanallı Sürücü Ünitesi</span>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- =========================================================
+         4. YAN YANA 3 KOKPİT DONANIM PAKETİ (#sistemler)
+         (SADECE FİZİKSEL DONANIM VE KİNEMATİK EKSEN FARKLARI)
+         ========================================================= -->
+    <section id="sistemler" class="py-16 lg:py-24 bg-surface border-b border-steelborder">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+
+            <div class="max-w-3xl mb-12 space-y-3">
+                <div class="flex items-center gap-2.5">
+                    <span class="w-5 h-[2px] bg-cobaltmark"></span>
+                    <span class="text-xs font-semibold uppercase tracking-[0.14em] text-cobaltmark">DONANIM SEÇENEKLERİ</span>
+                </div>
+                <h2 class="text-2xl sm:text-3xl font-bold text-offwhite tracking-tight">
+                    2, 3 ve 4 Aktüatörlü Sistem Donanımları
+                </h2>
+                <p class="text-sm sm:text-base text-muted leading-relaxed">
+                    Her üç paketimiz de aynı endüstriyel 750W AC servo motor kalitesiyle, mekanınıza ve sürüş tercihinize göre özel hareket mesafesi ve şasi ölçülerinde üretilir. Paketler arasındaki fark yalnızca aktüatör sayısı, taşıyıcı şasi yapısı ve fiziksel hareket eksenleridir.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-stretch">
+
+                <!-- KART 1: 2 AKTÜATÖRLÜ SİSTEM (2-DOF) -->
+                <div class="rounded-xl bg-carbon border border-steelborder p-6 sm:p-7 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-start justify-between gap-3 pb-4 border-b border-steelborder">
+                            <div>
+                                <span class="inline-block px-2.5 py-0.5 rounded-md text-[11px] font-mono font-semibold bg-elevated text-steel border border-steelborder mb-2">
+                                    2-DOF DONANIM MİMARİSİ
+                                </span>
+                                <h3 class="text-xl font-bold text-offwhite">2 Aktüatörlü Sistem</h3>
+                                <p class="font-mono text-xs text-muted mt-1">1500W Toplam Güç (2 × 750W AC Servo)</p>
+                            </div>
+                            <svg class="w-12 h-11 shrink-0" viewBox="0 0 60 46" fill="none" aria-hidden="true">
+                                <rect x="12" y="8" width="36" height="30" rx="2" stroke="#475569" stroke-width="1.5"/>
+                                <rect x="44" y="6" width="7" height="7" rx="1.5" fill="#3B82F6"/>
+                                <rect x="44" y="33" width="7" height="7" rx="1.5" fill="#3B82F6"/>
+                                <circle cx="20" cy="23" r="3.5" stroke="#94A3B8" stroke-width="1.5"/>
+                            </svg>
+                        </div>
+
+                        <p class="text-sm text-muted mt-4 leading-relaxed">
+                            Ön köşelerde iki adet AC servo aktüatör ve arka/merkez noktada ağır hizmet kardan mafsal taşıyıcı üzerinden çalışan kompakt iki eksenli donanım yapısı.
+                        </p>
+
+                        <ul class="mt-5 pt-5 border-t border-steelborder space-y-3 text-sm text-steel">
+                            <li class="flex items-start gap-2.5">
+                                <span class="text-cobaltmark font-bold">—</span>
+                                <span><strong class="text-offwhite">2x 750W Endüstriyel AC Servo</strong> aktüatör + ağır hizmet arka/merkez kardan mafsal (pivot) taşıyıcı</span>
+                            </li>
+                            <li class="flex items-start gap-2.5">
+                                <span class="text-cobaltmark font-bold">—</span>
+                                <span><strong class="text-offwhite">Pitch</strong> (ön-arka eğim) ve <strong class="text-offwhite">Roll</strong> (sağ-sol yatış) eksenleriyle frenleme/hızlanma (<strong class="text-offwhite">Surge</strong>) ve viraj yatışı (<strong class="text-offwhite">Sway</strong>) kuvvet aktarımı</span>
+                            </li>
+                            <li class="flex items-start gap-2.5">
+                                <span class="text-cobaltmark font-bold">—</span>
+                                <span><strong class="text-offwhite">2 kanallı</strong> endüstriyel servo sürücü ünitesi</span>
+                            </li>
+                            <li class="flex items-start gap-2.5">
+                                <span class="text-cobaltmark font-bold">—</span>
+                                <span>Ağır hizmet alüminyum profil şasi</span>
+                            </li>
+                            <li class="flex items-start gap-2.5">
+                                <span class="text-cobaltmark font-bold">—</span>
+                                <span><strong class="text-offwhite">İsteğe göre özel hareket mesafesi</strong> ve ölçü üretimi</span>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <button type="button" onclick="selectSystemForQuote('Bireysel Kullanıcı', '2 Aktüatörlü Sistem (2-DOF)')" class="mt-8 w-full py-3 px-4 rounded-lg bg-elevated hover:bg-steelborder text-offwhite border border-steelborder text-sm font-semibold transition-colors">
+                        Bu Donanım İçin Teklif Al
+                    </button>
+                </div>
+
+                <!-- KART 2: 3 AKTÜATÖRLÜ SİSTEM (3-DOF) -->
+                <div class="rounded-xl bg-carbon border border-steelborder p-6 sm:p-7 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-start justify-between gap-3 pb-4 border-b border-steelborder">
+                            <div>
+                                <span class="inline-block px-2.5 py-0.5 rounded-md text-[11px] font-mono font-semibold bg-elevated text-steel border border-steelborder mb-2">
+                                    3-DOF ÜÇGEN PLATFORM
+                                </span>
+                                <h3 class="text-xl font-bold text-offwhite">3 Aktüatörlü Sistem</h3>
+                                <p class="font-mono text-xs text-muted mt-1">2250W Toplam Güç (3 × 750W AC Servo)</p>
+                            </div>
+                            <svg class="w-12 h-11 shrink-0" viewBox="0 0 60 46" fill="none" aria-hidden="true">
+                                <rect x="13" y="8" width="35" height="30" rx="2" stroke="#64748B" stroke-width="1.5"/>
+                                <rect x="44" y="6" width="7" height="7" rx="1.5" fill="#3B82F6"/>
+                                <rect x="44" y="33" width="7" height="7" rx="1.5" fill="#3B82F6"/>
+                                <rect x="9" y="19.5" width="7" height="7" rx="1.5" fill="#3B82F6"/>
+                            </svg>
+                        </div>
+
+                        <p class="text-sm text-muted mt-4 leading-relaxed">
+                            Sabit mafsalı ortadan kaldırarak iki ön köşe ve bir arka merkez aktüatör üzerinde tüm şasiyi dikey eksende de hareket ettiren üçgen süspansiyon mimarisi.
+                        </p>
+
+                        <ul class="mt-5 pt-5 border-t border-steelborder space-y-3 text-sm text-steel">
+                            <li class="flex items-start gap-2.5">
+                                <span class="text-cobaltmark font-bold">—</span>
+                                <span><strong class="text-offwhite">3x 750W Endüstriyel AC Servo</strong> aktüatör (2 ön köşe + 1 arka merkez üçgen platform mimarisi, sabit mafsalsız tam hareketli şasi)</span>
+                            </li>
+                            <li class="flex items-start gap-2.5">
+                                <span class="text-cobaltmark font-bold">—</span>
+                                <span>Pitch ve Roll eksenlerine ek olarak <strong class="text-offwhite">Heave (dikey süspansiyon / yükselme-alçalma)</strong> ekseniyle yol dokusu ve kerb darbeleri</span>
+                            </li>
+                            <li class="flex items-start gap-2.5">
+                                <span class="text-cobaltmark font-bold">—</span>
+                                <span><strong class="text-offwhite">3 kanallı</strong> endüstriyel servo sürücü ünitesi</span>
+                            </li>
+                            <li class="flex items-start gap-2.5">
+                                <span class="text-cobaltmark font-bold">—</span>
+                                <span>Güçlendirilmiş üçgen bağlantı şasisi</span>
+                            </li>
+                            <li class="flex items-start gap-2.5">
+                                <span class="text-cobaltmark font-bold">—</span>
+                                <span><strong class="text-offwhite">İsteğe göre özel hareket mesafesi</strong> ve ölçü üretimi</span>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <button type="button" onclick="selectSystemForQuote('Bireysel Kullanıcı', '3 Aktüatörlü Sistem (3-DOF)')" class="mt-8 w-full py-3 px-4 rounded-lg bg-elevated hover:bg-steelborder text-offwhite border border-steelborder text-sm font-semibold transition-colors">
+                        Bu Donanım İçin Teklif Al
+                    </button>
+                </div>
+
+                <!-- KART 3: 4 AKTÜATÖRLÜ SİSTEM (4-DOF — EN ÇOK TERCİH EDİLEN) -->
+                <div class="rounded-xl bg-carbon border-2 border-cobalt p-6 sm:p-7 flex flex-col justify-between relative">
+                    <div>
+                        <div class="flex items-start justify-between gap-3 pb-4 border-b border-steelborder">
+                            <div>
+                                <span class="inline-block px-2.5 py-0.5 rounded-md text-[11px] font-semibold bg-cobalt text-white mb-2">
+                                    4-DOF • En Çok Tercih Edilen
+                                </span>
+                                <h3 class="text-xl font-bold text-offwhite">4 Aktüatörlü Sistem</h3>
+                                <p class="font-mono text-xs text-muted mt-1">3000W Toplam Güç (4 × 750W AC Servo)</p>
+                            </div>
+                            <svg class="w-12 h-11 shrink-0" viewBox="0 0 60 46" fill="none" aria-hidden="true">
+                                <rect x="12" y="8" width="36" height="30" rx="2" stroke="#64748B" stroke-width="1.5"/>
+                                <rect x="9" y="6" width="7" height="7" rx="1.5" fill="#3B82F6"/>
+                                <rect x="44" y="6" width="7" height="7" rx="1.5" fill="#3B82F6"/>
+                                <rect x="9" y="33" width="7" height="7" rx="1.5" fill="#3B82F6"/>
+                                <rect x="44" y="33" width="7" height="7" rx="1.5" fill="#3B82F6"/>
+                            </svg>
+                        </div>
+
+                        <p class="text-sm text-muted mt-4 leading-relaxed">
+                            Dört köşede bağımsız servo yerleşimiyle dört tekerlek süspansiyon dinamiğini birebir yansıtan, en yüksek taşıma kapasiteli ve en rijit kokpit platformu.
+                        </p>
+
+                        <ul class="mt-5 pt-5 border-t border-steelborder space-y-3 text-sm text-steel">
+                            <li class="flex items-start gap-2.5">
+                                <span class="text-cobaltmark font-bold">—</span>
+                                <span><strong class="text-offwhite">4x 750W Endüstriyel AC Servo</strong> aktüatör (4 köşede tam bağımsız aktüatör yerleşimi)</span>
+                            </li>
+                            <li class="flex items-start gap-2.5">
+                                <span class="text-cobaltmark font-bold">—</span>
+                                <span>Tam bağımsız dört tekerlek süspansiyon mimarisi (<strong class="text-offwhite">Heave, Pitch, Roll + Surge & Sway</strong>) ve yüksek taşıma kapasitesi</span>
+                            </li>
+                            <li class="flex items-start gap-2.5">
+                                <span class="text-cobaltmark font-bold">—</span>
+                                <span>Sağ/sol ve ön/arka çapraz yol darbelerini her köşede bağımsız iletme</span>
+                            </li>
+                            <li class="flex items-start gap-2.5">
+                                <span class="text-cobaltmark font-bold">—</span>
+                                <span><strong class="text-offwhite">4 kanallı</strong> endüstriyel servo sürücü ünitesi ve maksimum rijitlikte 4 köşe ankrajlı ağır hizmet şasi</span>
+                            </li>
+                            <li class="flex items-start gap-2.5">
+                                <span class="text-cobaltmark font-bold">—</span>
+                                <span><strong class="text-offwhite">İsteğe göre özel hareket mesafesi</strong> ve ölçü üretimi</span>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <button type="button" onclick="selectSystemForQuote('Simülasyon Kafesi & İşletme', '4 Aktüatörlü Sistem (4-DOF)')" class="mt-8 w-full py-3 px-4 rounded-lg bg-cobalt hover:bg-cobalthover text-white text-sm font-semibold transition-colors">
+                        Bu Donanım İçin Teklif Al
+                    </button>
+                </div>
+
+            </div>
+
+            <!-- 3 Kart Altı Ortak Yazılım ve Servis Bilgilendirme Şeridi -->
+            <div class="mt-6 rounded-xl bg-carbon border border-cobaltmark/35 px-5 py-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+                <div class="flex items-start sm:items-center gap-3">
+                    <span class="w-2.5 h-2.5 rounded-full bg-cobaltmark shrink-0 mt-1.5 sm:mt-0"></span>
+                    <p class="text-xs sm:text-sm text-steel leading-relaxed">
+                        <strong class="text-offwhite font-semibold">Ortak Yazılım & Standart Güvence:</strong> Tüm donanım paketleri aynı <strong class="text-offwhite">SimTeq Motion Studio</strong> kontrol yazılımı, standart süresiz yazılım desteği ve <strong class="text-cobaltmark font-semibold">6 ay ücretsiz yerinde bakım & tamir</strong> güvencesiyle teslim edilir.
+                    </p>
+                </div>
+                <a href="#guvence" class="text-xs font-mono font-semibold text-cobaltmark hover:text-offwhite shrink-0 transition-colors">
+                    Kapsamı İncele &rarr;
+                </a>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- =========================================================
+         5. 750W AC SERVO MOTOR TEKNOLOJİSİ & ÖZEL ÖLÇÜ ÜRETİM (#teknoloji)
+         ========================================================= -->
+    <section id="teknoloji" class="py-16 lg:py-24 bg-carbon border-b border-steelborder">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+
+                <!-- Sol Sütun: Sadece 750W Endüstriyel AC Servo Motor Tablosu -->
+                <div class="lg:col-span-6 space-y-6">
+                    <div>
+                        <div class="flex items-center gap-2.5 mb-2.5">
+                            <span class="w-5 h-[2px] bg-cobaltmark"></span>
+                            <span class="text-xs font-semibold uppercase tracking-[0.14em] text-cobaltmark">MOTOR TEKNOLOJİSİ</span>
+                        </div>
+                        <h2 class="text-2xl sm:text-3xl font-bold text-offwhite tracking-tight">
+                            750W Endüstriyel AC Servo Motor Gücü
+                        </h2>
+                        <p class="text-sm text-muted mt-3 leading-relaxed">
+                            Sistemlerimizde hobi sınıfı fırçalı veya redüktörlü motorlar yerine, endüstriyel otomasyon standardında 750W senkron AC servo motorlar görev yapar. Yüksek devir tepkisi ve 17-bit enkoder hassasiyeti sayesinde hem milimetrik asfalt titreşimlerini hem de yüksek G-kuvvetlerini kayıpsız üretir.
+                        </p>
+                    </div>
+
+                    <div class="rounded-xl bg-surface border border-steelborder overflow-hidden">
+                        <div class="px-5 py-3.5 bg-elevated border-b border-steelborder flex items-center justify-between">
+                            <span class="text-xs font-semibold uppercase tracking-wider text-offwhite">AC Servo Motor Teknik Özellikleri</span>
+                            <span class="font-mono text-[11px] text-cobaltmark">AKTÜATÖR BAŞINA</span>
+                        </div>
+                        <div class="divide-y divide-steelborder text-sm">
+                            <div class="px-5 py-3.5 flex items-center justify-between gap-4">
+                                <span class="text-muted">Motor Tipi ve Gücü</span>
+                                <span class="font-mono font-semibold text-offwhite text-right">750W Endüstriyel AC Servo</span>
+                            </div>
+                            <div class="px-5 py-3.5 flex items-center justify-between gap-4">
+                                <span class="text-muted">Nominal Tepki Devri</span>
+                                <span class="font-mono font-semibold text-offwhite text-right">3000 d/dk (RPM)</span>
+                            </div>
+                            <div class="px-5 py-3.5 flex items-center justify-between gap-4">
+                                <span class="text-muted">Nominal / Pik Tork</span>
+                                <span class="font-mono font-semibold text-offwhite text-right">2.39 Nm / 7.16 Nm</span>
+                            </div>
+                            <div class="px-5 py-3.5 flex items-center justify-between gap-4">
+                                <span class="text-muted">Konumlama Hassasiyeti</span>
+                                <span class="font-mono font-semibold text-offwhite text-right">17-Bit Yüksek Çözünürlüklü Enkoder</span>
+                            </div>
+                            <div class="px-5 py-3.5 flex items-center justify-between gap-4">
+                                <span class="text-muted">Gövde Koruma Sınıfı</span>
+                                <span class="font-mono font-semibold text-offwhite text-right">IP65 Endüstriyel Kapalı Gövde</span>
+                            </div>
+                            <div class="px-5 py-3.5 flex items-center justify-between gap-4">
+                                <span class="text-muted">Çalışma Gerilimi & Ses</span>
+                                <span class="font-medium text-offwhite text-right">Standart 220V Priz • Sessiz Çalışma</span>
+                            </div>
+                            <div class="px-5 py-3.5 flex items-center justify-between gap-4 bg-elevated/50">
+                                <span class="text-steel font-medium">Hareket Mesafesi & Şasi Ölçüsü</span>
+                                <span class="font-semibold text-cobaltmark text-right">İsteğe Göre Özel Ölçü Üretimi</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sağ Sütun: Özel Ölçü Esnekliği & Tek Ortak Yazılım Ekosistemi -->
+                <div class="lg:col-span-6 space-y-6">
+                    <div>
+                        <div class="flex items-center gap-2.5 mb-2.5">
+                            <span class="w-5 h-[2px] bg-cobaltmark"></span>
+                            <span class="text-xs font-semibold uppercase tracking-[0.14em] text-cobaltmark">ÖZEL ÜRETİM & TEK YAZILIM</span>
+                        </div>
+                        <h2 class="text-2xl sm:text-3xl font-bold text-offwhite tracking-tight">
+                            İsteğe Özel Ölçüler ve Tek Yazılımda Tam Kontrol
+                        </h2>
+                        <p class="text-sm text-muted mt-3 leading-relaxed">
+                            Yerli üretici olmamız sayesinde tek tip kalıplara bağlı kalmıyoruz. Hangi aktüatör paketini seçerseniz seçin, tüm donanımlar tek USB bağlantısıyla aynı <strong class="text-offwhite font-semibold">SimTeq Motion Studio</strong> yazılımı üzerinden eksiksiz yönetilir.
+                        </p>
+                    </div>
+
+                    <div class="rounded-xl bg-surface border border-steelborder p-6 space-y-5">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div class="p-4 rounded-lg bg-carbon border border-steelborder">
+                                <h3 class="text-sm font-semibold text-offwhite">İsteğe Özel Hareket Mesafesi</h3>
+                                <p class="text-xs text-muted mt-1.5 leading-relaxed">Pist yarışları için hızlı tepkili kısa/orta strok veya ralli ve uçuş simülasyonları için geniş hareket mesafesi tercihlerinize göre özel üretim yapılır.</p>
+                            </div>
+                            <div class="p-4 rounded-lg bg-carbon border border-steelborder">
+                                <h3 class="text-sm font-semibold text-offwhite">Mekana Uygun Şasi Ölçüsü</h3>
+                                <p class="text-xs text-muted mt-1.5 leading-relaxed">Kafenizdeki kabin yerleşimine veya evinizdeki oda alanına göre şasi boyutları özel ölçülendirilir; mevcut alüminyum şasinize de doğrudan uygulanabilir.</p>
+                            </div>
+                            <div class="p-4 rounded-lg bg-carbon border border-steelborder">
+                                <h3 class="text-sm font-semibold text-offwhite">Otomatik Donanım Algılama</h3>
+                                <p class="text-xs text-muted mt-1.5 leading-relaxed">SimTeq Motion Studio; bağlı sistemin 2, 3 veya 4 aktüatörlü olduğunu otomatik tanır, tüm oyun profillerini ve VR hareket telafisini standart sunar.</p>
+                            </div>
+                            <div class="p-4 rounded-lg bg-carbon border border-steelborder">
+                                <h3 class="text-sm font-semibold text-offwhite">Kaza Filtresi & Yumuşak Park</h3>
+                                <p class="text-xs text-muted mt-1.5 leading-relaxed">Çarpışma ve takla anlarındaki sert darbeleri yumuşatarak sürücüyü korur; sürüş sonunda kokpiti güvenli iniş-biniş yüksekliğine indirir.</p>
+                            </div>
+                        </div>
+
+                        <div class="pt-4 border-t border-steelborder">
+                            <div class="text-xs font-semibold uppercase tracking-wider text-steel mb-3">
+                                Tüm Paketlerde Standart Desteklenen Simülasyonlar
+                            </div>
+                            <div class="flex flex-wrap gap-1.5 text-xs">
+                                <span class="px-2.5 py-1 rounded-md bg-carbon border border-steelborder text-steel">Assetto Corsa</span>
+                                <span class="px-2.5 py-1 rounded-md bg-carbon border border-steelborder text-steel">Assetto Corsa Competizione</span>
+                                <span class="px-2.5 py-1 rounded-md bg-carbon border border-steelborder text-steel">iRacing</span>
+                                <span class="px-2.5 py-1 rounded-md bg-carbon border border-steelborder text-steel">EA SPORTS F1 Serisi</span>
+                                <span class="px-2.5 py-1 rounded-md bg-carbon border border-steelborder text-steel">Forza Horizon & Motorsport</span>
+                                <span class="px-2.5 py-1 rounded-md bg-carbon border border-steelborder text-steel">BeamNG.drive</span>
+                                <span class="px-2.5 py-1 rounded-md bg-carbon border border-steelborder text-steel">EA WRC & DiRT Rally 2.0</span>
+                                <span class="px-2.5 py-1 rounded-md bg-carbon border border-steelborder text-steel">Le Mans Ultimate</span>
+                                <span class="px-2.5 py-1 rounded-md bg-carbon border border-steelborder text-steel">Euro Truck Simulator 2</span>
+                                <span class="px-2.5 py-1 rounded-md bg-carbon border border-steelborder text-steel">MSFS 2020 / 2024</span>
+                                <span class="px-2.5 py-1 rounded-md bg-carbon border border-steelborder text-steel">DCS World & X-Plane 12</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- =========================================================
+         6. SİMÜLASYON KAFELERİ (B2B) & BİREYSEL KULLANICILAR (B2C) (#isletme)
+         ========================================================= -->
+    <section id="isletme" class="py-16 lg:py-24 bg-surface border-b border-steelborder">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+
+            <div class="max-w-3xl mb-12 space-y-3">
+                <div class="flex items-center gap-2.5">
+                    <span class="w-5 h-[2px] bg-cobaltmark"></span>
+                    <span class="text-xs font-semibold uppercase tracking-[0.14em] text-cobaltmark">KULLANIM ALANLARI</span>
+                </div>
+                <h2 class="text-2xl sm:text-3xl font-bold text-offwhite tracking-tight">
+                    Ticari Simülasyon Merkezleri ve Bireysel Kurulumlar
+                </h2>
+                <p class="text-sm sm:text-base text-muted leading-relaxed">
+                    Hem yoğun saatlik seanslarla çalışan e-spor ve simülasyon kafeleri hem de evinde endüstriyel kalitede sürüş arayan bireysel kullanıcılar için özel yapılandırma sunuyoruz.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+
+                <!-- Sol Blok: Simülasyon Kafeleri & E-Spor Merkezleri (B2B) -->
+                <div class="rounded-xl bg-carbon border border-steelborder p-7 sm:p-9 flex flex-col justify-between">
+                    <div>
+                        <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-md cobalt-subtle text-xs font-semibold text-cobaltmark mb-4">
+                            KURUMSAL B2B • SİMÜLASYON KAFELERİ & E-SPOR MERKEZLERİ
+                        </div>
+                        <h3 class="text-2xl font-bold text-offwhite tracking-tight">
+                            Ticari İşletmeler İçin Kesintisiz Çalışan Çoklu Kokpit Yatırımı
+                        </h3>
+                        <p class="text-sm text-muted mt-3 leading-relaxed">
+                            Ticari merkezlerde kârlılığı belirleyen temel unsur, gün boyu durmadan çalışan kokpitlerin arıza nedeniyle seans kaçırmaması ve müşteriye gerçek yarış hissi sunmasıdır.
+                        </p>
+
+                        <ul class="mt-6 pt-6 border-t border-steelborder space-y-4 text-sm">
+                            <li class="flex items-start gap-3">
+                                <span class="w-6 h-6 rounded-md bg-elevated border border-steelborder text-cobaltmark font-mono flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">01</span>
+                                <div>
+                                    <strong class="text-offwhite block">Sürekli Seanslara Dayanıklı 750W AC Servolar</strong>
+                                    <span class="text-muted text-xs sm:text-sm">IP65 kapalı gövdeli fırçasız endüstriyel servo motorlar, art arda yapılan uzun seanslarda ısınma kaynaklı tork düşüşü yaşamaz.</span>
+                                </div>
+                            </li>
+                            <li class="flex items-start gap-3">
+                                <span class="w-6 h-6 rounded-md bg-elevated border border-steelborder text-cobaltmark font-mono flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">02</span>
+                                <div>
+                                    <strong class="text-offwhite block">Operatör Yükü Gerektirmeyen Şifreli Yönetici Kilidi</strong>
+                                    <span class="text-muted text-xs sm:text-sm">Kafe müşterileri güvenlik ve sistem ayarlarına müdahale edemez; oyun değiştiğinde ilgili profil otomatik olarak devreye girer.</span>
+                                </div>
+                            </li>
+                            <li class="flex items-start gap-3">
+                                <span class="w-6 h-6 rounded-md bg-elevated border border-steelborder text-cobaltmark font-mono flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">03</span>
+                                <div>
+                                    <strong class="text-offwhite block">Çoklu Kokpit Kurulumu ve 6 Ay Ücretsiz Yerinde Servis</strong>
+                                    <span class="text-muted text-xs sm:text-sm">İşletmenizin ölçülerine göre çoklu kokpit yerleşimi, yerinde kurulum, personel eğitimi ve ilk 6 ay ücretsiz yerinde bakım ve tamir desteği.</span>
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <div class="mt-8 pt-5 border-t border-steelborder">
+                        <button type="button" onclick="selectSystemForQuote('Simülasyon Kafesi & İşletme', '4 Aktüatörlü Sistem (4-DOF)')" class="inline-flex items-center gap-2 text-sm font-semibold text-cobaltmark hover:text-offwhite transition-colors">
+                            <span>Kafe & İşletme Projesi İçin Teklif Alın</span>
+                            <span aria-hidden="true">&rarr;</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Sağ Blok: Bireysel Sürücüler & Ev Kokpitleri (B2C) -->
+                <div class="rounded-xl bg-carbon border border-steelborder p-7 sm:p-9 flex flex-col justify-between">
+                    <div>
+                        <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-md bg-elevated border border-steelborder text-xs font-semibold text-steel mb-4">
+                            BİREYSEL B2C • EV KOKPİTLERİ & SİMÜLASYON TUTKUNLARI
+                        </div>
+                        <h3 class="text-2xl font-bold text-offwhite tracking-tight">
+                            Evinize ve Sürüş Tarzınıza Göre Özel Ölçülendirilmiş Kokpit
+                        </h3>
+                        <p class="text-sm text-muted mt-3 leading-relaxed">
+                            İster mevcut alüminyum profil şasinize entegre edin, ister anahtar teslim tam şasi olarak sipariş verin; odanızın alanına ve sürüş disiplininize uygun üretim yapıyoruz.
+                        </p>
+
+                        <ul class="mt-6 pt-6 border-t border-steelborder space-y-4 text-sm">
+                            <li class="flex items-start gap-3">
+                                <span class="w-6 h-6 rounded-md bg-elevated border border-steelborder text-cobaltmark font-mono flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">01</span>
+                                <div>
+                                    <strong class="text-offwhite block">İsteğe Göre Özel Hareket Mesafesi ve Ölçü</strong>
+                                    <span class="text-muted text-xs sm:text-sm">Formula/GT odaklı sıkı pist tepkilerinden ralli ve uçuş simülasyonlarına uygun uzun hareket mesafelerine kadar tercihinize göre üretilir.</span>
+                                </div>
+                            </li>
+                            <li class="flex items-start gap-3">
+                                <span class="w-6 h-6 rounded-md bg-elevated border border-steelborder text-cobaltmark font-mono flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">02</span>
+                                <div>
+                                    <strong class="text-offwhite block">Ev Ortamına Uygun Sessiz 220V Çalışma</strong>
+                                    <span class="text-muted text-xs sm:text-sm">Sönümleyici kauçuk ayaklar ve fırçasız AC servo motorlar sayesinde apartman dairesinde sessiz çalışır, standart ev prizine doğrudan takılır.</span>
+                                </div>
+                            </li>
+                            <li class="flex items-start gap-3">
+                                <span class="w-6 h-6 rounded-md bg-elevated border border-steelborder text-cobaltmark font-mono flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">03</span>
+                                <div>
+                                    <strong class="text-offwhite block">Süresiz Uzaktan Destek + 6 Ay Yerinde Bakım & Tamir</strong>
+                                    <span class="text-muted text-xs sm:text-sm">Yazılım güncellemeleri ve uzaktan hissiyat ayar desteği standart olarak süresiz verilir; ayrıca ilk 6 ay yerinde bakım ve tamir ücretsizdir.</span>
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <div class="mt-8 pt-5 border-t border-steelborder">
+                        <button type="button" onclick="selectSystemForQuote('Bireysel Kullanıcı', '3 Aktüatörlü Sistem (3-DOF)')" class="inline-flex items-center gap-2 text-sm font-semibold text-cobaltmark hover:text-offwhite transition-colors">
+                            <span>Bireysel Kokpitiniz İçin Teklif Oluşturun</span>
+                            <span aria-hidden="true">&rarr;</span>
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- =========================================================
+         7. BAKIM, SERVİS VE STANDART HİZMET GÜVENCESİ (#guvence)
+         (6 AY ÜCRETSİZ YERİNDE BAKIM/TAMİR vs SÜRESİZ STANDART HİZMETLER AYRIMI)
+         ========================================================= -->
+    <section id="guvence" class="py-16 lg:py-24 bg-carbon border-b border-steelborder">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+
+            <div class="max-w-3xl mb-12 space-y-3">
+                <div class="flex items-center gap-2.5">
+                    <span class="w-5 h-[2px] bg-cobaltmark"></span>
+                    <span class="text-xs font-semibold uppercase tracking-[0.14em] text-cobaltmark">SERVİS & SATIŞ SONRASI GÜVENCE</span>
+                </div>
+                <h2 class="text-2xl sm:text-3xl font-bold text-offwhite tracking-tight">
+                    Şeffaf Servis Kapsamı: Yerinde Bakım ve Standart Destek
+                </h2>
+                <p class="text-sm sm:text-base text-muted leading-relaxed">
+                    Yazılım güncellemeleri ve uzaktan teknik destek hizmetlerimizi herhangi bir süreyle kısıtlamıyoruz; tüm müşterilerimize standart olarak sunuyoruz. Buna ek olarak ilk 6 ay boyunca yerinde fiziksel bakım ve tamir güvencesi veriyoruz.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
+
+                <!-- Sol Kutu: 6 Ay Ücretsiz Yerinde Bakım & Tamir -->
+                <div class="rounded-xl bg-surface border-2 border-cobalt p-7 sm:p-8 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between gap-3 pb-4 border-b border-steelborder">
+                            <span class="px-3 py-1 rounded-md bg-cobalt text-white text-xs font-semibold">
+                                İLK 6 AY ÜCRETSİZ FİZİKSEL SERVİS
+                            </span>
+                            <span class="font-mono text-xs text-cobaltmark font-semibold">YERİNDE HİZMET</span>
+                        </div>
+
+                        <h3 class="text-xl sm:text-2xl font-bold text-offwhite mt-5">
+                            6 Ay Ücretsiz Yerinde Bakım ve Tamir Servisi
+                        </h3>
+                        <p class="text-sm text-muted mt-2.5 leading-relaxed">
+                            Teslimat tarihinden itibaren ilk 6 ay boyunca kokpitinizin kurulu olduğu adreste fiziksel servis ve donanım müdahalesi gerektiren işlemler ücretsiz olarak karşılanır:
+                        </p>
+
+                        <ul class="mt-5 pt-5 border-t border-steelborder space-y-3 text-sm text-steel">
+                            <li class="flex items-start gap-2.5">
+                                <span class="text-cobaltmark font-bold">—</span>
+                                <span><strong class="text-offwhite">Ücretsiz Yerinde Periyodik Bakım:</strong> Mekanik bağlantı elemanları, şasi ankrajları, kardan/taşıyıcı noktalar ve sürücü ünitesinin yerinde fiziksel kontrolü</span>
+                            </li>
+                            <li class="flex items-start gap-2.5">
+                                <span class="text-cobaltmark font-bold">—</span>
+                                <span><strong class="text-offwhite">Ücretsiz Yerinde Arıza & Tamir Müdahalesi:</strong> Olası donanımsal arızalarda yerinde onarım, parça değişimi ve fiziksel servis işçiliği</span>
+                            </li>
+                            <li class="flex items-start gap-2.5">
+                                <span class="text-cobaltmark font-bold">—</span>
+                                <span><strong class="text-offwhite">Yerli Üretici Yedek Parça Güvencesi:</strong> Yurt dışı kargo veya gümrük bekleme süresi olmadan doğrudan üretici stoklarından hızlı müdahale</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Sağ Kutu: Her Sistemde Standart (Süresiz) Verilen Hizmetler -->
+                <div class="rounded-xl bg-surface border border-steelborder p-7 sm:p-8 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between gap-3 pb-4 border-b border-steelborder">
+                            <span class="px-3 py-1 rounded-md bg-elevated border border-steelborder text-offwhite text-xs font-semibold">
+                                HER SİSTEMDE STANDART (SÜRESİZ)
+                            </span>
+                            <span class="font-mono text-xs text-steel font-semibold">TÜM MÜŞTERİLERE DAHİL</span>
+                        </div>
+
+                        <h3 class="text-xl sm:text-2xl font-bold text-offwhite mt-5">
+                            Standart Yazılım ve Uzaktan Destek Hizmetleri
+                        </h3>
+                        <p class="text-sm text-muted mt-2.5 leading-relaxed">
+                            Aşağıdaki yazılım ve uzaktan destek hizmetleri 6 aylık süreyle sınırlı değildir; 2, 3 veya 4 aktüatörlü her SimTeq sisteminde süre sınırı olmaksızın standart olarak sunulur:
+                        </p>
+
+                        <ul class="mt-5 pt-5 border-t border-steelborder space-y-3 text-sm text-steel">
+                            <li class="flex items-start gap-2.5">
+                                <span class="text-cobaltmark font-bold">—</span>
+                                <span><strong class="text-offwhite">SimTeq Motion Studio Tam Lisansı:</strong> Otomatik aktüatör algılama, tüm eksen kontrolleri, kaza filtresi ve VR hareket telafisi özellikleri</span>
+                            </li>
+                            <li class="flex items-start gap-2.5">
+                                <span class="text-cobaltmark font-bold">—</span>
+                                <span><strong class="text-offwhite">Süresiz Yazılım & Oyun Profili Güncellemeleri:</strong> Yeni çıkan yarış ve uçuş oyunları için eklenen telemetri ve profil güncellemeleri</span>
+                            </li>
+                            <li class="flex items-start gap-2.5">
+                                <span class="text-cobaltmark font-bold">—</span>
+                                <span><strong class="text-offwhite">Uzaktan Kalibrasyon & Hissiyat Optimizasyonu:</strong> Uzaktan bağlantı ile enkoder kalibrasyon doğrulaması, ilk kurulum rehberliği ve sürüş hissiyatı ince ayarı</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- =========================================================
+         8. KATEGORİ FİLTRELİ SIKÇA SORULAN SORULAR / SSS (#sss)
+         ========================================================= -->
+    <section id="sss" class="py-16 lg:py-24 bg-surface border-b border-steelborder">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+
+            <div class="mb-9 space-y-3">
+                <div class="flex items-center gap-2.5">
+                    <span class="w-5 h-[2px] bg-cobaltmark"></span>
+                    <span class="text-xs font-semibold uppercase tracking-[0.14em] text-cobaltmark">SIKÇA SORULAN SORULAR</span>
+                </div>
+                <h2 class="text-2xl sm:text-3xl font-bold text-offwhite tracking-tight">
+                    Sıkça Sorulan Sorular
+                </h2>
+                <p class="text-sm sm:text-base text-muted leading-relaxed">
+                    Donanım seçenekleri, özel ölçü üretimi, simülasyon kafesi kurulumları, yerinde bakım ve standart yazılım desteğimiz hakkında merak edilenler.
+                </p>
+            </div>
+
+            <!-- Kategori Filtre Butonları -->
+            <div class="flex flex-wrap gap-2 mb-7" role="tablist" aria-label="SSS Kategori Filtresi">
+                <button type="button" data-faq-filter="all" class="faq-filter-btn px-4 py-2 rounded-lg text-xs font-semibold bg-cobalt text-white border border-cobalt transition-colors">
+                    Tümü
+                </button>
+                <button type="button" data-faq-filter="teknik" class="faq-filter-btn px-4 py-2 rounded-lg text-xs font-semibold bg-carbon text-muted hover:text-offwhite border border-steelborder transition-colors">
+                    Teknik & Kurulum
+                </button>
+                <button type="button" data-faq-filter="kafe" class="faq-filter-btn px-4 py-2 rounded-lg text-xs font-semibold bg-carbon text-muted hover:text-offwhite border border-steelborder transition-colors">
+                    Kafe & İşletme
+                </button>
+                <button type="button" data-faq-filter="garanti" class="faq-filter-btn px-4 py-2 rounded-lg text-xs font-semibold bg-carbon text-muted hover:text-offwhite border border-steelborder transition-colors">
+                    Garanti & Bakım
+                </button>
+            </div>
+
+            <!-- Akordeon Sorular -->
+            <div id="faqAccordionList" class="space-y-3">
+
+                <!-- Soru 1 -->
+                <div class="faq-item rounded-xl bg-carbon border border-steelborder overflow-hidden transition-colors" data-category="teknik" data-open="true">
+                    <button type="button" class="faq-toggle w-full px-5 sm:px-6 py-4 text-left flex items-center justify-between gap-4 focus:outline-none" aria-expanded="true">
+                        <div class="space-y-1">
+                            <span class="inline-block font-mono text-[10px] uppercase tracking-wider text-cobaltmark">TEKNİK & KURULUM</span>
+                            <h3 class="text-sm sm:text-base font-semibold text-offwhite">
+                                2, 3 ve 4 aktüatörlü sistemler arasında yazılım farkı var mı, farklar nelerdir?
+                            </h3>
+                        </div>
+                        <span class="faq-icon w-7 h-7 rounded-lg bg-surface border border-cobaltmark/50 flex items-center justify-center font-mono text-base text-cobaltmark shrink-0">−</span>
+                    </button>
+                    <div class="faq-answer">
+                        <div class="faq-answer-inner">
+                            <div class="px-5 sm:px-6 pb-5 pt-1 text-sm text-muted leading-relaxed border-t border-steelborder/60">
+                                Hayır, hiçbir yazılım farkı yoktur; tüm sistemlerimiz aynı <strong class="text-offwhite">SimTeq Motion Studio</strong> yazılımını kullanır ve yazılım bağlanan donanımın kaç aktüatörlü olduğunu otomatik algılar. Paketler arasındaki fark yalnızca fiziksel donanım ve eksen yapısıdır: <strong class="text-offwhite">2 aktüatörlü sistem</strong> arka/merkez kardan mafsal üzerinde Pitch ve Roll (Surge/Sway) hareketi üretir; <strong class="text-offwhite">3 aktüatörlü sistem</strong> sabit mafsalı kaldırıp üçgen mimariyle dikey Heave süspansiyon eksenini ekler; <strong class="text-offwhite">4 aktüatörlü sistem</strong> ise dört köşede tam bağımsız aktüatör yerleşimiyle dört tekerlek süspansiyon tepkisini ve en yüksek taşıma kapasitesini sunar.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Soru 2 -->
+                <div class="faq-item rounded-xl bg-carbon border border-steelborder overflow-hidden transition-colors" data-category="teknik" data-open="false">
+                    <button type="button" class="faq-toggle w-full px-5 sm:px-6 py-4 text-left flex items-center justify-between gap-4 focus:outline-none" aria-expanded="false">
+                        <div class="space-y-1">
+                            <span class="inline-block font-mono text-[10px] uppercase tracking-wider text-cobaltmark">TEKNİK & KURULUM</span>
+                            <h3 class="text-sm sm:text-base font-semibold text-offwhite">
+                                Hareket mesafesi ve şasi ölçüleri isteğe göre özel üretilebiliyor mu?
+                            </h3>
+                        </div>
+                        <span class="faq-icon w-7 h-7 rounded-lg bg-surface border border-steelborder flex items-center justify-center font-mono text-base text-steel shrink-0">+</span>
+                    </button>
+                    <div class="faq-answer">
+                        <div class="faq-answer-inner">
+                            <div class="px-5 sm:px-6 pb-5 pt-1 text-sm text-muted leading-relaxed border-t border-steelborder/60">
+                                Evet. Yerli üretici olduğumuz için hem aktüatör hareket mesafesini hem de şasi ölçülerini kullanım alanınıza ve sürüş tercihinize göre özel üretebiliyoruz. Pist yarışları için hızlı tepkili strok yapıları veya ralli, off-road ve uçuş simülasyonları için daha geniş hareket açıklığı seçenekleri müşterimizin talebine göre hazırlanır.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Soru 3 -->
+                <div class="faq-item rounded-xl bg-carbon border border-steelborder overflow-hidden transition-colors" data-category="teknik" data-open="false">
+                    <button type="button" class="faq-toggle w-full px-5 sm:px-6 py-4 text-left flex items-center justify-between gap-4 focus:outline-none" aria-expanded="false">
+                        <div class="space-y-1">
+                            <span class="inline-block font-mono text-[10px] uppercase tracking-wider text-cobaltmark">TEKNİK & KURULUM</span>
+                            <h3 class="text-sm sm:text-base font-semibold text-offwhite">
+                                Standart 220V ev prizinde çalışır mı ve apartman ortamı için sessiz midir?
+                            </h3>
+                        </div>
+                        <span class="faq-icon w-7 h-7 rounded-lg bg-surface border border-steelborder flex items-center justify-center font-mono text-base text-steel shrink-0">+</span>
+                    </button>
+                    <div class="faq-answer">
+                        <div class="faq-answer-inner">
+                            <div class="px-5 sm:px-6 pb-5 pt-1 text-sm text-muted leading-relaxed border-t border-steelborder/60">
+                                Evet. Sanayi elektriği gerektirmez; standart 220V topraklı ev ve işyeri prizinde doğrudan çalışır. 750W endüstriyel AC servo motorlarımız IP65 kapalı ve fırçasız gövde yapısına sahip olduğu için düşük ses seviyesinde çalışır; titreşim sönümleyici kauçuk taban ayaklarıyla ev ortamında konforlu kullanım sağlar.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Soru 4 -->
+                <div class="faq-item rounded-xl bg-carbon border border-steelborder overflow-hidden transition-colors" data-category="teknik" data-open="false">
+                    <button type="button" class="faq-toggle w-full px-5 sm:px-6 py-4 text-left flex items-center justify-between gap-4 focus:outline-none" aria-expanded="false">
+                        <div class="space-y-1">
+                            <span class="inline-block font-mono text-[10px] uppercase tracking-wider text-cobaltmark">TEKNİK & KURULUM</span>
+                            <h3 class="text-sm sm:text-base font-semibold text-offwhite">
+                                Kendi mevcut alüminyum profil kokpitime kurulum yapılabilir mi?
+                            </h3>
+                        </div>
+                        <span class="faq-icon w-7 h-7 rounded-lg bg-surface border border-steelborder flex items-center justify-center font-mono text-base text-steel shrink-0">+</span>
+                    </button>
+                    <div class="faq-answer">
+                        <div class="faq-answer-inner">
+                            <div class="px-5 sm:px-6 pb-5 pt-1 text-sm text-muted leading-relaxed border-t border-steelborder/60">
+                                Evet. Mevcut alüminyum profil kokpit şasinize uygun bağlantı braketleriyle doğrudan entegre edilebilir. Henüz şasisi olmayan kullanıcılarımız ve simülasyon kafeleri için ağır hizmet profil şasi dahil tam sistem üretimi de yapıyoruz.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Soru 5 -->
+                <div class="faq-item rounded-xl bg-carbon border border-steelborder overflow-hidden transition-colors" data-category="kafe" data-open="false">
+                    <button type="button" class="faq-toggle w-full px-5 sm:px-6 py-4 text-left flex items-center justify-between gap-4 focus:outline-none" aria-expanded="false">
+                        <div class="space-y-1">
+                            <span class="inline-block font-mono text-[10px] uppercase tracking-wider text-cobaltmark">KAFE & İŞLETME</span>
+                            <h3 class="text-sm sm:text-base font-semibold text-offwhite">
+                                Simülasyon kafelerinde yoğun saatlik kullanıma ve çoklu kuruluma uygun mu?
+                            </h3>
+                        </div>
+                        <span class="faq-icon w-7 h-7 rounded-lg bg-surface border border-steelborder flex items-center justify-center font-mono text-base text-steel shrink-0">+</span>
+                    </button>
+                    <div class="faq-answer">
+                        <div class="faq-answer-inner">
+                            <div class="px-5 sm:px-6 pb-5 pt-1 text-sm text-muted leading-relaxed border-t border-steelborder/60">
+                                Evet. 750W endüstriyel AC servo motorlarımız sürekli çalışma sınıfındadır; ticari işletmelerde gün boyu peş peşe yapılan seanslarda performans kaybı yaşamaz. Türkiye genelinde çoklu kafe kurulumu, mekan yerleşim planlaması ve personel eğitimi desteğimiz mevcuttur.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Soru 6 -->
+                <div class="faq-item rounded-xl bg-carbon border border-steelborder overflow-hidden transition-colors" data-category="garanti" data-open="false">
+                    <button type="button" class="faq-toggle w-full px-5 sm:px-6 py-4 text-left flex items-center justify-between gap-4 focus:outline-none" aria-expanded="false">
+                        <div class="space-y-1">
+                            <span class="inline-block font-mono text-[10px] uppercase tracking-wider text-cobaltmark">GARANTİ & BAKIM</span>
+                            <h3 class="text-sm sm:text-base font-semibold text-offwhite">
+                                6 ay ücretsiz bakım neleri kapsıyor, yazılım ve uzaktan destek süreli mi?
+                            </h3>
+                        </div>
+                        <span class="faq-icon w-7 h-7 rounded-lg bg-surface border border-steelborder flex items-center justify-center font-mono text-base text-steel shrink-0">+</span>
+                    </button>
+                    <div class="faq-answer">
+                        <div class="faq-answer-inner">
+                            <div class="px-5 sm:px-6 pb-5 pt-1 text-sm text-muted leading-relaxed border-t border-steelborder/60">
+                                Teslimattan itibaren ilk 6 ay boyunca <strong class="text-offwhite">yerinde fiziksel bakım ve arıza/tamir servisi</strong> ücretsizdir. Bunun dışındaki <strong class="text-offwhite">SimTeq Motion Studio yazılımı, yeni oyun profili ve yazılım güncellemeleri, uzaktan bağlantı/kalibrasyon doğrulaması ve uzaktan hissiyat optimizasyonu</strong> ise 6 ayla sınırlı değildir; her sistemle birlikte süre sınırı olmaksızın standart olarak verilir.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- =========================================================
+         9. HIZLI WHATSAPP TEKLİF FORMU & İLETİŞİM (#teklif)
+         ========================================================= -->
+    <section id="teklif" class="py-16 lg:py-24 bg-carbon">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+
+            <div class="mb-10 space-y-2.5">
+                <div class="flex items-center gap-2.5">
+                    <span class="w-5 h-[2px] bg-cobaltmark"></span>
+                    <span class="text-xs font-semibold uppercase tracking-[0.14em] text-cobaltmark">TEKLİF AL & İLETİŞİM</span>
+                </div>
+                <h2 class="text-2xl sm:text-3xl font-bold text-offwhite tracking-tight">
+                    Donanımınızı Seçin ve WhatsApp'tan Teklif İsteğinizi İletin
+                </h2>
+                <p class="text-sm text-muted leading-relaxed max-w-2xl">
+                    Kullanım tipinizi, aktüatör sayısını ve hareket mesafesi/ölçü tercihinizi belirleyin; oluşturulan özetle doğrudan WhatsApp hattımız üzerinden fiyat ve üretim planlaması alın.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+
+                <!-- Sol Sütun: Doğrudan İletişim Kartı -->
+                <div class="lg:col-span-5 space-y-5">
+                    <div class="rounded-xl bg-surface border border-steelborder p-6 sm:p-7 space-y-6">
+                        <div>
+                            <span class="inline-block px-2.5 py-1 rounded-md cobalt-subtle font-mono text-[11px] font-semibold text-cobaltmark mb-3">
+                                DOĞRUDAN ÜRETİCİ İLETİŞİM HATTI
+                            </span>
+                            <h3 class="text-xl font-bold text-offwhite">Satış ve Proje Danışmanlığı</h3>
+                            <p class="text-xs sm:text-sm text-muted mt-2 leading-relaxed">
+                                Kafeniz için çoklu kokpit yerleşimi, özel şasi ölçüleri veya ev kokpitinize uygun hareket mesafesi seçimi için doğrudan ulaşabilirsiniz.
+                            </p>
+                        </div>
+
+                        <!-- WhatsApp Bağlantı Kutusu -->
+                        <a href="https://wa.me/905078928049?text=Merhaba%2C%20SimTeq%20Motion%20sistemleri%20hakk%C4%B1nda%20bilgi%20almak%20istiyorum."
+                           target="_blank" rel="noopener noreferrer"
+                           class="block p-4 rounded-xl bg-carbon hover:bg-elevated border border-steelborder hover:border-whatsapp/60 transition-colors group">
+                            <div class="flex items-center gap-3.5">
+                                <div class="w-11 h-11 rounded-lg bg-whatsapp flex items-center justify-center text-white shrink-0">
+                                    <svg class="w-6 h-6" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                                        <path d="M12.031 2C6.508 2 2.023 6.485 2.023 12.007c0 1.765.46 3.489 1.335 5.01L2 22l5.122-1.343a9.97 9.97 0 0 0 4.909 1.292h.004c5.522 0 10.007-4.485 10.007-10.008C22.042 6.485 17.554 2 12.031 2zm5.822 14.294c-.246.693-1.434 1.326-1.99 1.408-.51.076-1.155.108-1.864-.117-.43-.137-.981-.319-1.688-.624-2.971-1.283-4.911-4.274-5.059-4.472-.148-.197-1.208-1.608-1.208-3.067 0-1.459.764-2.176 1.036-2.473.271-.296.592-.371.79-.371.197 0 .395.002.568.01.182.009.426-.069.667.509.247.593.839 2.05.913 2.198.074.148.123.321.025.519-.099.197-.148.321-.296.494-.148.173-.312.386-.445.519-.148.148-.302.309-.13.605.173.296.767 1.266 1.647 2.05 1.132 1.008 2.086 1.321 2.382 1.469.296.148.469.123.642-.074.173-.198.74-.865.938-1.161.197-.297.395-.247.666-.148.272.099 1.728.815 2.024.963.296.148.494.222.568.346.074.124.074.716-.172 1.409z"/>
+                                    </svg>
+                                </div>
+                                <div>
+                                    <div class="text-xs text-muted">WhatsApp Hızlı Destek</div>
+                                    <div class="font-mono text-lg font-bold text-offwhite group-hover:text-whatsapp transition-colors">0507 892 80 49</div>
+                                    <div class="text-[11px] text-whatsapp font-medium mt-0.5">WhatsApp Sohbetini Başlat &rarr;</div>
+                                </div>
+                            </div>
+                        </a>
+
+                        <div class="pt-4 border-t border-steelborder space-y-3 text-sm">
+                            <div class="flex items-center justify-between">
+                                <span class="text-muted">Telefon</span>
+                                <a href="tel:+905078928049" class="font-mono font-semibold text-offwhite hover:text-cobaltmark transition-colors">0507 892 80 49</a>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <span class="text-muted">Web Adresi</span>
+                                <span class="font-mono text-offwhite">simteq.com.tr</span>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <span class="text-muted">E-Posta</span>
+                                <span class="font-mono text-offwhite">info@simteq.com.tr</span>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <span class="text-muted">Yerinde Servis Güvencesi</span>
+                                <span class="text-cobaltmark font-semibold">6 Ay Ücretsiz Bakım & Tamir</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sağ Sütun: İnteraktif Teklif Formu -->
+                <div class="lg:col-span-7">
+                    <div class="rounded-xl bg-surface border border-steelborder p-6 sm:p-8">
+                        <form id="quoteForm" class="space-y-5" novalidate>
+
+                            <!-- Müşteri Tipi Seçimi -->
+                            <div>
+                                <label class="block text-xs font-semibold uppercase tracking-wider text-muted mb-2.5">Müşteri / Kullanım Tipi</label>
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                    <button type="button" id="btnCustomerB2C" onclick="setCustomerMode('Bireysel Kullanıcı')" class="p-3.5 rounded-lg bg-elevated border-2 border-cobalt text-left transition-colors">
+                                        <div class="text-sm font-semibold text-offwhite">Bireysel Kullanıcı</div>
+                                        <div class="text-xs text-muted mt-0.5">Ev kokpiti veya kişisel kurulum</div>
+                                    </button>
+                                    <button type="button" id="btnCustomerB2B" onclick="setCustomerMode('Simülasyon Kafesi & İşletme')" class="p-3.5 rounded-lg bg-carbon border border-steelborder hover:border-steel/40 text-left transition-colors">
+                                        <div class="text-sm font-semibold text-offwhite">Simülasyon Kafesi & İşletme</div>
+                                        <div class="text-xs text-muted mt-0.5">Ticari merkez veya çoklu kokpit</div>
+                                    </button>
+                                </div>
+                                <input type="hidden" id="customerTypeField" value="Bireysel Kullanıcı">
+                            </div>
+
+                            <!-- Simülasyon Kafesi Seçildiğinde Açılan Kokpit Adedi -->
+                            <div id="cafeQtyContainer" class="hidden p-4 rounded-lg bg-carbon border border-cobaltmark/40">
+                                <label for="cafeRigCount" class="block text-xs font-semibold uppercase tracking-wider text-cobaltmark mb-2">
+                                    Planlanan Kokpit Adedi
+                                </label>
+                                <select id="cafeRigCount" class="w-full px-3.5 py-2.5 rounded-lg bg-surface border border-steelborder text-sm text-offwhite focus:outline-none focus:border-cobaltmark">
+                                    <option value="2 - 3 Adet Kokpit" selected>2 - 3 Adet Kokpit</option>
+                                    <option value="4 - 6 Adet Kokpit">4 - 6 Adet Kokpit</option>
+                                    <option value="7 - 10 Adet Kokpit">7 - 10 Adet Kokpit</option>
+                                    <option value="10+ Adet Kurumsal Proje">10+ Adet Kurumsal Proje</option>
+                                    <option value="1 Adet Ticari Başlangıç">1 Adet Ticari Başlangıç</option>
+                                </select>
+                            </div>
+
+                            <!-- Donanım Modeli & Hareket Mesafesi / Ölçü Tercihi -->
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div>
+                                    <label for="systemPackageSelect" class="block text-xs font-semibold uppercase tracking-wider text-muted mb-2">Donanım Modeli</label>
+                                    <select id="systemPackageSelect" class="w-full px-3.5 py-2.5 rounded-lg bg-carbon border border-steelborder text-sm text-offwhite focus:outline-none focus:border-cobaltmark">
+                                        <option value="2 Aktüatörlü Sistem (2-DOF)">2 Aktüatörlü Sistem (2-DOF)</option>
+                                        <option value="3 Aktüatörlü Sistem (3-DOF)">3 Aktüatörlü Sistem (3-DOF)</option>
+                                        <option value="4 Aktüatörlü Sistem (4-DOF)" selected>4 Aktüatörlü Sistem (4-DOF)</option>
+                                    </select>
+                                </div>
+
+                                <div>
+                                    <label for="strokePrefSelect" class="block text-xs font-semibold uppercase tracking-wider text-muted mb-2">Hareket Mesafesi & Ölçü Tercihi</label>
+                                    <select id="strokePrefSelect" class="w-full px-3.5 py-2.5 rounded-lg bg-carbon border border-steelborder text-sm text-offwhite focus:outline-none focus:border-cobaltmark">
+                                        <option value="Kullanım Alanıma Göre Önerilsin" selected>Kullanım Alanıma Göre Önerilsin</option>
+                                        <option value="Kısa Mesafe - Hızlı Pist Tepkisi">Kısa Mesafe - Hızlı Pist Tepkisi</option>
+                                        <option value="Orta Mesafe - Dengeli Sürüş">Orta Mesafe - Dengeli Sürüş</option>
+                                        <option value="Uzun Mesafe - Ralli & Uçuş">Uzun Mesafe - Ralli & Uçuş</option>
+                                        <option value="Özel Ölçü Talebi">Özel Ölçü Talebi</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <!-- Ad Soyad & Şehir -->
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div>
+                                    <label for="inputName" class="block text-xs font-semibold uppercase tracking-wider text-muted mb-2">Ad Soyad / İşletme Adı *</label>
+                                    <input type="text" id="inputName" required placeholder="Adınız veya İşletme Adı" class="w-full px-3.5 py-2.5 rounded-lg bg-carbon border border-steelborder text-sm text-offwhite placeholder-dim focus:outline-none focus:border-cobaltmark">
+                                </div>
+                                <div>
+                                    <label for="inputCity" class="block text-xs font-semibold uppercase tracking-wider text-muted mb-2">Şehir *</label>
+                                    <input type="text" id="inputCity" required placeholder="Örn: İzmir / İstanbul / Ankara" class="w-full px-3.5 py-2.5 rounded-lg bg-carbon border border-steelborder text-sm text-offwhite placeholder-dim focus:outline-none focus:border-cobaltmark">
+                                </div>
+                            </div>
+
+                            <!-- Notlar -->
+                            <div>
+                                <label for="inputNotes" class="block text-xs font-semibold uppercase tracking-wider text-muted mb-2">Notlarınız / Özel Ölçü veya Şasi Detayları</label>
+                                <textarea id="inputNotes" rows="3" placeholder="Mevcut şasiniz olup olmadığını, düşündüğünüz özel ölçüleri veya proje detaylarınızı belirtebilirsiniz..." class="w-full px-3.5 py-2.5 rounded-lg bg-carbon border border-steelborder text-sm text-offwhite placeholder-dim focus:outline-none focus:border-cobaltmark"></textarea>
+                            </div>
+
+                            <div id="formValidationMsg" class="hidden p-3.5 rounded-lg cobalt-subtle text-xs text-offwhite">
+                                Lütfen Ad Soyad / İşletme Adı ve Şehir alanlarını doldurun.
+                            </div>
+
+                            <button type="submit" class="w-full py-3.5 px-6 rounded-lg bg-whatsapp hover:bg-whatsapphover text-carbon font-bold text-sm transition-colors flex items-center justify-center gap-2.5">
+                                <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                                    <path d="M12.031 2C6.508 2 2.023 6.485 2.023 12.007c0 1.765.46 3.489 1.335 5.01L2 22l5.122-1.343a9.97 9.97 0 0 0 4.909 1.292h.004c5.522 0 10.007-4.485 10.007-10.008C22.042 6.485 17.554 2 12.031 2zm5.822 14.294c-.246.693-1.434 1.326-1.99 1.408-.51.076-1.155.108-1.864-.117-.43-.137-.981-.319-1.688-.624-2.971-1.283-4.911-4.274-5.059-4.472-.148-.197-1.208-1.608-1.208-3.067 0-1.459.764-2.176 1.036-2.473.271-.296.592-.371.79-.371.197 0 .395.002.568.01.182.009.426-.069.667.509.247.593.839 2.05.913 2.198.074.148.123.321.025.519-.099.197-.148.321-.296.494-.148.173-.312.386-.445.519-.148.148-.302.309-.13.605.173.296.767 1.266 1.647 2.05 1.132 1.008 2.086 1.321 2.382 1.469.296.148.469.123.642-.074.173-.198.74-.865.938-1.161.197-.297.395-.247.666-.148.272.099 1.728.815 2.024.963.296.148.494.222.568.346.074.124.074.716-.172 1.409z"/>
+                                </svg>
+                                <span>WhatsApp ile Teklif İste</span>
+                            </button>
+                        </form>
+
+                        <!-- Hazırlanan Teklif Özeti & Yedek Kopyalama/Gönderim Alanı -->
+                        <div id="quoteOutputPanel" class="hidden mt-6 pt-6 border-t border-steelborder space-y-4">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <span class="text-sm font-semibold text-offwhite">WhatsApp Teklif Mesajınız Hazırlandı</span>
+                                <span class="px-2.5 py-1 rounded-md cobalt-subtle font-mono text-[11px] text-cobaltmark">6 Ay Yerinde Bakım & Tamir Dahil</span>
+                            </div>
+
+                            <pre id="quoteFormattedText" class="p-4 rounded-lg bg-carbon border border-steelborder text-xs text-steel whitespace-pre-wrap font-sans leading-relaxed"></pre>
+
+                            <div class="flex flex-col sm:flex-row gap-3">
+                                <a id="waRedirectBtn" href="#" target="_blank" rel="noopener noreferrer" class="flex-1 py-3 px-5 rounded-lg bg-whatsapp hover:bg-whatsapphover text-carbon text-center text-sm font-bold transition-colors">
+                                    WhatsApp Penceresini Aç (0507 892 80 49)
+                                </a>
+                                <button type="button" id="copySummaryBtn" class="py-3 px-5 rounded-lg bg-elevated hover:bg-steelborder text-offwhite border border-steelborder text-sm font-medium transition-colors">
+                                    Metni Kopyala
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- =========================================================
+         10. ALT BİLGİ / FOOTER
+         ========================================================= -->
+    <footer class="bg-surface border-t border-steelborder py-12 pb-24 sm:pb-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-8 pb-10 border-b border-steelborder items-start">
+
+                <!-- Sol: Mavi-Beyaz SimTeq Logosu -->
+                <div class="md:col-span-5 space-y-3">
+                    <div style="width:112px; height:62px; overflow:hidden;" class="relative shrink-0 rounded-lg">
+                        <img src="./logo.png" alt="SimTeq Motion"
+                             style="width:115%; height:auto; max-width:none; margin-left:-7.5%; margin-top:-32.2%; filter:url(#simteq-blue-logo); display:block;"
+                             onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+                        <svg style="display:none;" viewBox="65 280 870 480" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg" aria-label="SimTeq Motion Logo">
+                            <path d="M414,379 C436,360 458,345 482,333 L478,343 C455,355 434,368 414,379 Z" fill="#FFFFFF"/>
+                            <path d="M491,329 C509,320 527,313 544,308 L537,326 C520,331 503,337 487,343 Z" fill="#FFFFFF"/>
+                            <path d="M554,305 C580,297 607,293 633,292 L620,325 C595,326 571,329 547,334 Z" fill="#FFFFFF"/>
+                            <path d="M645,292 C686,292 726,299 762,314 L730,358 C699,344 666,334 632,326 Z" fill="#FFFFFF"/>
+                            <path d="M772,318 C806,336 833,364 848,398 L787,427 C775,399 758,377 739,363 Z" fill="#3B82F6"/>
+                            <path d="M852,408 C864,456 844,512 796,556 L734,556 C778,516 800,474 791,437 Z" fill="#3B82F6"/>
+                            <polygon points="198,468 324,450 332,477" fill="#3B82F6"/>
+                            <polygon points="126,507 338,496 351,526" fill="#3B82F6"/>
+                            <path fill-rule="evenodd" fill="#FFFFFF" d="M311,577 L362,552 L598,552 L652,500 L597,469 L609,440 L673,467 L693,513 L699,515 L699,553 L703,553 L726,577 L598,577 L584,565 L377,565 L356,577 Z M618,552 L669,507 L691,517 L691,552 Z"/>
+                            <path d="M386,548 L326,424 C322,414 328,402 333,388 L338,358 C340,348 347,344 360,344 C372,344 378,349 383,360 L396,392 C402,406 430,418 430,438 C430,452 421,460 426,472 C432,485 466,494 467,516 C468,528 458,540 452,548" fill="none" stroke="#FFFFFF" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>
+                            <path d="M458,547 C482,535 516,506 542,508 C562,510 569,528 566,547" fill="none" stroke="#FFFFFF" stroke-width="16" stroke-linecap="round"/>
+                            <ellipse cx="568" cy="445" rx="20" ry="41" transform="rotate(27 568 445)" fill="none" stroke="#FFFFFF" stroke-width="11"/>
+                            <circle cx="569" cy="446" r="7" fill="#FFFFFF"/>
+                            <line x1="569" y1="446" x2="557" y2="468" stroke="#FFFFFF" stroke-width="7" stroke-linecap="round"/>
+                            <g transform="translate(214, 0) skewX(-18)">
+                                <path fill="#FFFFFF" d="M124,610 H234 V633 H132 C126,633 124,636 124,641 C124,646 126,649 132,649 H208 C224,649 234,658 234,674 V686 C234,701 223,710 206,710 H92 L100,687 H200 C206,687 208,684 208,679 C208,673 206,670 200,670 H124 C108,670 98,661 98,645 V634 C98,619 108,610 124,610 Z"/>
+                                <rect x="252" y="610" width="36" height="100" fill="#FFFFFF"/>
+                                <path fill="#FFFFFF" d="M310,610 H354 L392,674 L430,610 H474 V710 H440 V650 L404,710 H380 L344,650 V710 H310 Z"/>
+                                <path fill="#3B82F6" d="M490,610 H614 V634 H570 V710 H534 V634 H490 Z"/>
+                                <path fill="#3B82F6" d="M626,610 H744 V633 H662 V649 H732 V671 H662 V687 H744 V710 H626 Z"/>
+                                <path fill="#3B82F6" fill-rule="evenodd" d="M784,610 H872 C889,610 898,620 898,637 V680 C898,690 894,698 886,703 L934,748 H890 L852,710 H784 C767,710 758,700 758,683 V637 C758,620 767,610 784,610 Z M794,633 V687 H832 L810,666 H852 L863,677 V633 Z"/>
+                            </g>
+                        </svg>
+                    </div>
+                    <p class="text-xs sm:text-sm text-muted leading-relaxed max-w-sm">
+                        Simülasyon kafeleri ve bireysel sürücüler için isteğe göre özel hareket mesafesi ve şasi ölçüsünde üretilen 750W endüstriyel AC servo hareket sistemleri.
+                    </p>
+                </div>
+
+                <!-- Orta: Hızlı Bağlantılar -->
+                <div class="md:col-span-3 space-y-2 text-sm">
+                    <div class="text-xs font-semibold uppercase tracking-wider text-offwhite mb-2.5">Bölümler</div>
+                    <a href="#sistemler" class="block text-muted hover:text-offwhite transition-colors">Sistemler (2 / 3 / 4 Aktüatör)</a>
+                    <a href="#teknoloji" class="block text-muted hover:text-offwhite transition-colors">750W AC Servo Teknolojisi</a>
+                    <a href="#isletme" class="block text-muted hover:text-offwhite transition-colors">Kafe & İşletme</a>
+                    <a href="#guvence" class="block text-muted hover:text-offwhite transition-colors">Bakım & Güvence</a>
+                    <a href="#sss" class="block text-muted hover:text-offwhite transition-colors">Sıkça Sorulan Sorular</a>
+                    <a href="#teklif" class="block text-muted hover:text-offwhite transition-colors">Teklif Al</a>
+                </div>
+
+                <!-- Sağ: Kurumsal İletişim -->
+                <div class="md:col-span-4 space-y-2.5 text-sm">
+                    <div class="text-xs font-semibold uppercase tracking-wider text-offwhite mb-2.5">İletişim</div>
+                    <p class="text-muted">
+                        Telefon / WhatsApp:
+                        <a href="https://wa.me/905078928049"
+                           target="_blank" rel="noopener noreferrer"
+                           class="font-mono font-semibold text-offwhite hover:text-whatsapp transition-colors underline decoration-steelborder underline-offset-4">
+                            0507 892 80 49
+                        </a>
+                    </p>
+                    <p class="text-muted">Web: <span class="font-mono text-offwhite">simteq.com.tr</span></p>
+                    <p class="text-muted">E-Posta: <span class="font-mono text-offwhite">info@simteq.com.tr</span></p>
+                    <p class="text-muted">Sevkiyat & Kurulum: <span class="text-offwhite">Türkiye Geneli</span></p>
+                </div>
+            </div>
+
+            <div class="pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-dim">
+                <span>&copy; 2026 SimTeq Motion (simteq.com.tr). Tüm hakları saklıdır.</span>
+                <span class="text-muted">6 ay ücretsiz yerinde bakım & tamir ve süresiz standart yazılım desteğiyle.</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- =========================================================
+         11. SAĞ ALT SABİT WHATSAPP BUTONU (KAYDIRILINCA SABİT KALIR)
+         ========================================================= -->
+    <div style="position: fixed; bottom: 22px; right: 22px; z-index: 9999;">
+        <a href="https://wa.me/905078928049"
+           target="_blank"
+           rel="noopener noreferrer"
+           aria-label="WhatsApp İletişim 0507 892 80 49"
+           class="group flex items-center gap-2.5">
+            <span class="hidden sm:inline-flex items-center px-3.5 py-2 rounded-lg bg-surface border border-whatsapp/40 text-xs font-medium text-offwhite shadow-lg group-hover:border-whatsapp transition-colors">
+                <span class="w-2 h-2 rounded-full bg-whatsapp mr-2"></span>
+                WhatsApp &bull; <span class="font-mono font-semibold ml-1">0507 892 80 49</span>
+            </span>
+            <span class="w-14 h-14 rounded-full bg-[#25D366] hover:bg-[#1EBE5D] text-white flex items-center justify-center shadow-xl border border-black/20 transition-transform duration-150 group-hover:scale-105">
+                <svg class="w-7 h-7" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M12.031 2C6.508 2 2.023 6.485 2.023 12.007c0 1.765.46 3.489 1.335 5.01L2 22l5.122-1.343a9.97 9.97 0 0 0 4.909 1.292h.004c5.522 0 10.007-4.485 10.007-10.008C22.042 6.485 17.554 2 12.031 2zm5.822 14.294c-.246.693-1.434 1.326-1.99 1.408-.51.076-1.155.108-1.864-.117-.43-.137-.981-.319-1.688-.624-2.971-1.283-4.911-4.274-5.059-4.472-.148-.197-1.208-1.608-1.208-3.067 0-1.459.764-2.176 1.036-2.473.271-.296.592-.371.79-.371.197 0 .395.002.568.01.182.009.426-.069.667.509.247.593.839 2.05.913 2.198.074.148.123.321.025.519-.099.197-.148.321-.296.494-.148.173-.312.386-.445.519-.148.148-.302.309-.13.605.173.296.767 1.266 1.647 2.05 1.132 1.008 2.086 1.321 2.382 1.469.296.148.469.123.642-.074.173-.198.74-.865.938-1.161.197-.297.395-.247.666-.148.272.099 1.728.815 2.024.963.296.148.494.222.568.346.074.124.074.716-.172 1.409z"/>
+                </svg>
+            </span>
+        </a>
+    </div>
+
+    <!-- =========================================================
+         JAVASCRIPT: İNTERAKTİF ŞASİ ÖNİZLEME, SSS & WHATSAPP FORMU
+         ========================================================= -->
+    <script>
+        // 1. Mobil Menü Kontrolü
+        const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+        const mobileMenuPanel = document.getElementById('mobileMenuPanel');
+        mobileMenuBtn.addEventListener('click', () => {
+            mobileMenuPanel.classList.toggle('hidden');
+        });
+        document.querySelectorAll('.mobile-nav-link').forEach(link => {
+            link.addEventListener('click', () => mobileMenuPanel.classList.add('hidden'));
+        });
+
+        // 2. İnteraktif Kokpit Donanım Önizlemesi (2-DOF / 3-DOF / 4-DOF)
+        let activeDof = 4;
+        let animRunning = true;
+        let animPhase = 0;
+        let curPitch = 0;
+        let curRoll = 0;
+        let curHeave = 0;
+
+        const schematicTitle = document.getElementById('schematicTitle');
+        const schematicSubtitle = document.getElementById('schematicSubtitle');
+        const liveSpecPower = document.getElementById('liveSpecPower');
+        const liveSpecLayout = document.getElementById('liveSpecLayout');
+        const liveDriverChannel = document.getElementById('liveDriverChannel');
+        const activeAxesContainer = document.getElementById('activeAxesContainer');
+        const toggleSchematicAnimBtn = document.getElementById('toggleSchematicAnimBtn');
+
+        const svgActRearBack = document.getElementById('svgActRearBack');
+        const svgActFrontBack = document.getElementById('svgActFrontBack');
+        const svgActRearFront = document.getElementById('svgActRearFront');
+        const svgCardanPivot = document.getElementById('svgCardanPivot');
+        const svgChassisGroup = document.getElementById('svgChassisGroup');
+        const svgLabelRear = document.getElementById('svgLabelRear');
+
+        const topNodeRL = document.getElementById('topNodeRL');
+        const topNodeRR = document.getElementById('topNodeRR');
+        const topNodeRC = document.getElementById('topNodeRC');
+        const topNodePivot = document.getElementById('topNodePivot');
+
+        const svgBodyFL = document.getElementById('svgBodyFL');
+        const svgBodyFR = document.getElementById('svgBodyFR');
+        const svgBodyRL = document.getElementById('svgBodyRL');
+        const svgBodyRR = document.getElementById('svgBodyRR');
+
+        const dofMetadata = {
+            2: {
+                title: '2 AKTÜATÖRLÜ SİSTEM (2-DOF)',
+                sub: '2 ön AC servo aktüatör + ağır hizmet arka/merkez kardan mafsal taşıyıcı',
+                power: '1500W (2 × 750W)',
+                layout: '2 Ön Köşe + Kardan Mafsal',
+                driver: '2 Kanallı Sürücü Ünitesi',
+                activeAxes: ['Pitch', 'Roll', 'Surge', 'Sway']
+            },
+            3: {
+                title: '3 AKTÜATÖRLÜ SİSTEM (3-DOF)',
+                sub: '2 ön köşe + 1 arka merkez üçgen platform mimarisi (mafsalsız şasi)',
+                power: '2250W (3 × 750W)',
+                layout: '2 Ön Köşe + 1 Arka Merkez',
+                driver: '3 Kanallı Sürücü Ünitesi',
+                activeAxes: ['Heave', 'Pitch', 'Roll', 'Surge', 'Sway']
+            },
+            4: {
+                title: '4 AKTÜATÖRLÜ SİSTEM (4-DOF)',
+                sub: '4 köşede tam bağımsız AC servo aktüatör yerleşimi',
+                power: '3000W (4 × 750W)',
+                layout: '4 Köşe Tam Bağımsız',
+                driver: '4 Kanallı Sürücü Ünitesi',
+                activeAxes: ['Heave', 'Pitch', 'Roll', 'Surge', 'Sway']
+            }
+        };
+
+        function updateRigConfiguration(dof) {
+            activeDof = dof;
+            const meta = dofMetadata[dof];
+
+            document.querySelectorAll('.dof-switch-btn').forEach(btn => {
+                const selected = Number(btn.dataset.dof) === dof;
+                btn.className = selected
+                    ? 'dof-switch-btn px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors bg-cobalt text-white'
+                    : 'dof-switch-btn px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors text-muted hover:text-offwhite';
+            });
+
+            schematicTitle.textContent = meta.title;
+            schematicSubtitle.textContent = meta.sub;
+            liveSpecPower.textContent = meta.power;
+            liveSpecLayout.textContent = meta.layout;
+            liveDriverChannel.textContent = meta.driver;
+
+            if (dof === 2) {
+                svgCardanPivot.style.display = 'block';
+                svgActRearBack.style.display = 'none';
+                svgActRearFront.style.display = 'none';
+                svgActFrontBack.style.display = 'block';
+
+                topNodeRL.style.display = 'none';
+                topNodeRR.style.display = 'none';
+                topNodeRC.style.display = 'none';
+                topNodePivot.style.display = 'block';
+            } else if (dof === 3) {
+                svgCardanPivot.style.display = 'none';
+                svgActRearBack.style.display = 'none';
+                svgActRearFront.style.display = 'block';
+                svgActFrontBack.style.display = 'block';
+                svgLabelRear.textContent = 'ARKA MERKEZ SERVO';
+
+                topNodeRL.style.display = 'none';
+                topNodeRR.style.display = 'none';
+                topNodeRC.style.display = 'block';
+                topNodePivot.style.display = 'none';
+            } else {
+                svgCardanPivot.style.display = 'none';
+                svgActRearBack.style.display = 'block';
+                svgActRearFront.style.display = 'block';
+                svgActFrontBack.style.display = 'block';
+                svgLabelRear.textContent = 'ARKA KÖŞE SERVO';
+
+                topNodeRL.style.display = 'block';
+                topNodeRR.style.display = 'block';
+                topNodeRC.style.display = 'none';
+                topNodePivot.style.display = 'none';
+            }
+
+            activeAxesContainer.innerHTML = '<span class="text-xs text-muted mr-1">Mekanik Eksenler:</span>';
+            meta.activeAxes.forEach(axisName => {
+                const pill = document.createElement('span');
+                pill.className = 'px-2 py-0.5 rounded-md text-[11px] font-mono font-medium cobalt-subtle text-offwhite';
+                pill.textContent = axisName;
+                activeAxesContainer.appendChild(pill);
+            });
+        }
+
+        document.querySelectorAll('.dof-switch-btn').forEach(btn => {
+            btn.addEventListener('click', () => updateRigConfiguration(Number(btn.dataset.dof)));
+        });
+
+        toggleSchematicAnimBtn.addEventListener('click', () => {
+            animRunning = !animRunning;
+            toggleSchematicAnimBtn.textContent = animRunning ? 'Duraklat' : 'Oynat';
+        });
+
+        function animateRigSchematic() {
+            if (animRunning) {
+                animPhase += 0.024;
+            }
+
+            const targetPitch = animRunning ? Math.sin(animPhase * 1.1) * 4.2 : 0;
+            const targetRoll = animRunning ? Math.cos(animPhase * 0.85) * 3.6 : 0;
+            const targetHeave = (animRunning && activeDof >= 3) ? Math.sin(animPhase * 1.6) * 9.0 : 0;
+
+            curPitch += (targetPitch - curPitch) * 0.1;
+            curRoll += (targetRoll - curRoll) * 0.1;
+            curHeave += (targetHeave - curHeave) * 0.1;
+
+            const pitchRad = (-curPitch * Math.PI) / 180;
+            const rollPx = curRoll * 1.05;
+
+            if (activeDof === 2) {
+                svgChassisGroup.setAttribute(
+                    'transform',
+                    `translate(193, 146) rotate(${(-curPitch).toFixed(2)}) translate(29, -2)`
+                );
+                const frontCenterDelta = Math.tan(pitchRad) * (338 - 193);
+                const dyFL = frontCenterDelta - rollPx;
+                const dyFR = frontCenterDelta + rollPx;
+
+                svgBodyFL.setAttribute('transform', `translate(0, ${dyFL.toFixed(2)})`);
+                svgBodyFR.setAttribute('transform', `translate(0, ${dyFR.toFixed(2)})`);
+            } else {
+                const baseY = 144 - curHeave;
+                svgChassisGroup.setAttribute(
+                    'transform',
+                    `translate(222, ${baseY.toFixed(2)}) rotate(${(-curPitch).toFixed(2)})`
+                );
+
+                const frontDelta = -curHeave + Math.tan(pitchRad) * (338 - 222);
+                const rearDelta = -curHeave + Math.tan(pitchRad) * (104 - 222);
+
+                const dyFL = frontDelta - rollPx;
+                const dyFR = frontDelta + rollPx;
+                const dyRL = activeDof === 3 ? rearDelta : (rearDelta + rollPx);
+                const dyRR = rearDelta - rollPx;
+
+                svgBodyFL.setAttribute('transform', `translate(0, ${dyFL.toFixed(2)})`);
+                svgBodyFR.setAttribute('transform', `translate(0, ${dyFR.toFixed(2)})`);
+                svgBodyRL.setAttribute('transform', `translate(0, ${dyRL.toFixed(2)})`);
+                svgBodyRR.setAttribute('transform', `translate(0, ${dyRR.toFixed(2)})`);
+            }
+
+            requestAnimationFrame(animateRigSchematic);
+        }
+
+        // 3. SSS Kategori Filtresi ve Akordeon Kontrolü
+        const faqItems = document.querySelectorAll('.faq-item');
+        const faqFilterBtns = document.querySelectorAll('.faq-filter-btn');
+
+        function setFaqItemOpen(item, openState) {
+            item.dataset.open = openState ? 'true' : 'false';
+            const btn = item.querySelector('.faq-toggle');
+            const icon = item.querySelector('.faq-icon');
+            if (btn) btn.setAttribute('aria-expanded', openState ? 'true' : 'false');
+            if (icon) {
+                icon.textContent = openState ? '−' : '+';
+                icon.className = openState
+                    ? 'faq-icon w-7 h-7 rounded-lg bg-surface border border-cobaltmark/50 flex items-center justify-center font-mono text-base text-cobaltmark shrink-0'
+                    : 'faq-icon w-7 h-7 rounded-lg bg-surface border border-steelborder flex items-center justify-center font-mono text-base text-steel shrink-0';
+            }
+        }
+
+        faqItems.forEach(item => {
+            const toggleBtn = item.querySelector('.faq-toggle');
+            toggleBtn.addEventListener('click', () => {
+                const currentlyOpen = item.dataset.open === 'true';
+                faqItems.forEach(other => setFaqItemOpen(other, false));
+                setFaqItemOpen(item, !currentlyOpen);
+            });
+        });
+
+        faqFilterBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const filterKey = btn.dataset.faqFilter;
+                faqFilterBtns.forEach(b => {
+                    const active = b === btn;
+                    b.className = active
+                        ? 'faq-filter-btn px-4 py-2 rounded-lg text-xs font-semibold bg-cobalt text-white border border-cobalt transition-colors'
+                        : 'faq-filter-btn px-4 py-2 rounded-lg text-xs font-semibold bg-carbon text-muted hover:text-offwhite border border-steelborder transition-colors';
+                });
+
+                let firstVisibleOpened = false;
+                faqItems.forEach(item => {
+                    const match = filterKey === 'all' || item.dataset.category === filterKey;
+                    if (match) {
+                        item.classList.remove('hidden');
+                        if (!firstVisibleOpened) {
+                            setFaqItemOpen(item, true);
+                            firstVisibleOpened = true;
+                        } else {
+                            setFaqItemOpen(item, false);
+                        }
+                    } else {
+                        item.classList.add('hidden');
+                        setFaqItemOpen(item, false);
+                    }
+                });
+            });
+        });
+
+        // 4. Hızlı Teklif Formu & WhatsApp (0507 892 80 49) Entegrasyonu
+        function setCustomerMode(modeText) {
+            const btnB2C = document.getElementById('btnCustomerB2C');
+            const btnB2B = document.getElementById('btnCustomerB2B');
+            const cafeQtyContainer = document.getElementById('cafeQtyContainer');
+            const customerTypeField = document.getElementById('customerTypeField');
+
+            customerTypeField.value = modeText;
+
+            if (modeText.includes('Kafe')) {
+                btnB2B.className = 'p-3.5 rounded-lg bg-elevated border-2 border-cobalt text-left transition-colors';
+                btnB2C.className = 'p-3.5 rounded-lg bg-carbon border border-steelborder hover:border-steel/40 text-left transition-colors';
+                cafeQtyContainer.classList.remove('hidden');
+            } else {
+                btnB2C.className = 'p-3.5 rounded-lg bg-elevated border-2 border-cobalt text-left transition-colors';
+                btnB2B.className = 'p-3.5 rounded-lg bg-carbon border border-steelborder hover:border-steel/40 text-left transition-colors';
+                cafeQtyContainer.classList.add('hidden');
+            }
+        }
+
+        function selectSystemForQuote(customerMode, systemLabel) {
+            setCustomerMode(customerMode);
+            const sel = document.getElementById('systemPackageSelect');
+            for (let i = 0; i < sel.options.length; i++) {
+                if (sel.options[i].value === systemLabel) {
+                    sel.selectedIndex = i;
+                    if (i === 0) updateRigConfiguration(2);
+                    else if (i === 1) updateRigConfiguration(3);
+                    else if (i === 2) updateRigConfiguration(4);
+                    break;
+                }
+            }
+            const target = document.getElementById('teklif');
+            if (target) {
+                target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                setTimeout(() => document.getElementById('inputName')?.focus(), 500);
+            }
+        }
+        window.setCustomerMode = setCustomerMode;
+        window.selectSystemForQuote = selectSystemForQuote;
+
+        const SIMTEQ_WHATSAPP_NUMBER = '905078928049';
+
+        const quoteForm = document.getElementById('quoteForm');
+        const formValidationMsg = document.getElementById('formValidationMsg');
+        const quoteOutputPanel = document.getElementById('quoteOutputPanel');
+        const quoteFormattedText = document.getElementById('quoteFormattedText');
+        const waRedirectBtn = document.getElementById('waRedirectBtn');
+        const copySummaryBtn = document.getElementById('copySummaryBtn');
+
+        quoteForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const customerType = document.getElementById('customerTypeField').value;
+            const isCafe = !document.getElementById('cafeQtyContainer').classList.contains('hidden');
+            const cafeQty = document.getElementById('cafeRigCount').value;
+            const systemPkg = document.getElementById('systemPackageSelect').value;
+            const strokePref = document.getElementById('strokePrefSelect').value;
+            const name = document.getElementById('inputName').value.trim();
+            const city = document.getElementById('inputCity').value.trim();
+            const notes = document.getElementById('inputNotes').value.trim();
+
+            if (!name || !city) {
+                formValidationMsg.classList.remove('hidden');
+                return;
+            }
+            formValidationMsg.classList.add('hidden');
+
+            const summaryLines = [
+                'Merhaba SimTeq Motion, simteq.com.tr üzerinden fiyat teklifi almak istiyorum:',
+                '',
+                `Kullanım Tipi: ${customerType}`,
+                ...(isCafe ? [`Planlanan Kokpit Adedi: ${cafeQty}`] : []),
+                `Donanım Modeli: ${systemPkg}`,
+                `Hareket Mesafesi & Ölçü Tercihi: ${strokePref}`,
+                `Ad Soyad / İşletme: ${name}`,
+                `Şehir: ${city}`,
+                ...(notes ? [`Notlar: ${notes}`] : [])
+            ];
+
+            const summaryText = summaryLines.join('\n');
+            quoteFormattedText.textContent = summaryText;
+
+            const waUrl = `https://wa.me/${SIMTEQ_WHATSAPP_NUMBER}?text=${encodeURIComponent(summaryText)}`;
+            waRedirectBtn.href = waUrl;
+
+            quoteOutputPanel.classList.remove('hidden');
+            window.open(waUrl, '_blank', 'noopener,noreferrer');
+        });
+
+        copySummaryBtn.addEventListener('click', () => {
+            const tempArea = document.createElement('textarea');
+            tempArea.value = quoteFormattedText.textContent;
+            tempArea.style.position = 'fixed';
+            tempArea.style.opacity = '0';
+            document.body.appendChild(tempArea);
+            tempArea.select();
+            try {
+                document.execCommand('copy');
+                copySummaryBtn.textContent = 'Kopyalandı';
+                setTimeout(() => { copySummaryBtn.textContent = 'Metni Kopyala'; }, 2000);
+            } catch (err) {
+                copySummaryBtn.textContent = 'Seçerek Kopyalayın';
+            }
+            document.body.removeChild(tempArea);
+        });
+
+        window.onload = function () {
+            updateRigConfiguration(4);
+            animateRigSchematic();
+        };
+    </script>
+</body>
+</html>
